@@ -88,6 +88,21 @@ cd ReDocS
 bash setup/setup.sh
 ```
 
+### Cara 3 — Jalankan Aplikasi Lokal `ReDocS Engine App` (Mode Jendela `--app`, 0 Token LLM)
+Pindai folder/ZIP praktikum tanpa makan token LLM, atur 1 laporan atau *batch* (mis. **3 laprak sekaligus**), pilih format keluaran hemat token (`Word`, `PDF`, `LaTeX`), lalu hasilkan **1 Master Prompt** untuk **AI CLI Lokal** maupun **AI Web** (otomatis memaketkan `redocs_web_bundle.zip`):
+
+```bash
+# Direkomendasikan (0% peringatan Windows Defender / SmartScreen — jalan langsung dari source):
+python engine/run_engine.py
+# Atau klik dua kali launch_engine.bat (Windows) / bash launch_engine.sh (macOS/Linux)
+
+# Opsional: Bangun Windows Installer (--onedir + Inno Setup) & Portable ZIP secara lokal
+pip install pyinstaller
+python engine/build_exe.py
+```
+
+> **Installer Windows Siap Pakai:** Unduh `ReDocS-Engine-Setup-Windows-x64.exe` (atau `ReDocS-Engine-Portable-Windows-x64.zip`) beserta `SHA256SUMS.txt` di **[GitHub Releases](https://github.com/azfaaksan-hub/ReDocS/releases)**. Karena rilis open-source MIT belum memakai sertifikat *code-signing* berbayar, Windows SmartScreen dapat menampilkan peringatan 1x (*More info → Run anyway*); verifikasi `SHA256SUMS.txt` atau jalankan langsung dari source di atas.
+
 Saat **setup pertama kali**, `ReDocS` akan:
 1. Memasang seluruh paket Python dari `setup/requirements.txt`.
 2. Mendeteksi mesin konversi PDF yang tersedia di komputer Anda.

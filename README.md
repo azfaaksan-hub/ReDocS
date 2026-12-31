@@ -86,6 +86,21 @@ cd ReDocS
 bash setup/setup.sh
 ```
 
+### Option 3 — Launch Companion `ReDocS Engine App` (`--app` Desktop Window, 0 LLM Tokens)
+Scan local folders/ZIPs, queue `1..5` isolated reports (single or 3-report batch), pick token-saving output formats (`Word`, `PDF`, `LaTeX`), and compile a **One-Shot Master Prompt** for **CLI Agents** or **Web AI Chats** (auto-packaging `redocs_web_bundle.zip`):
+
+```bash
+# Recommended (0% Windows Defender / SmartScreen friction — runs directly from source):
+python engine/run_engine.py
+# Or double-click launch_engine.bat (Windows) / bash launch_engine.sh (macOS/Linux)
+
+# Optional: Build antivirus-friendly --onedir Windows Installer & Portable ZIP locally
+pip install pyinstaller
+python engine/build_exe.py
+```
+
+> **Pre-Built Windows Installer:** Download `ReDocS-Engine-Setup-Windows-x64.exe` (or `ReDocS-Engine-Portable-Windows-x64.zip`) + `SHA256SUMS.txt` from **[GitHub Releases](https://github.com/azfaaksan-hub/ReDocS/releases)**. Because community MIT builds are unsigned, Windows SmartScreen may show a one-time notice (*More info → Run anyway*); alternatively run directly from source above.
+
 During the **one-time setup**, `ReDocS` will:
 1. Install Python dependencies (`setup/requirements.txt`).
 2. Detect your available PDF conversion engine (`WordCraft CLI` / `LibreOffice` / `docx2pdf`).
@@ -145,6 +160,11 @@ ReDocS/
 │   ├── ROADMAP.md                    # v1.0 -> v1.1 -> v1.2 (incl. ReDocS Engine App)
 │   ├── CARBON_HANDOFF_SPEC.md        # Engineering blueprint for v1.1/v1.2 build
 │   └── BENCHMARK_AND_EVALS.md        # Automated verification & track record
+├── engine/                           # Companion ReDocS Engine App (--app window + FastAPI)
+│   ├── app.py / compiler.py          # 0-token batch scanner, CLI/Web prompt & ZIP compiler
+│   ├── run_engine.py                 # Borderless desktop window launcher
+│   ├── assets/                       # Original P3R-inspired studio PNG assets
+│   └── static/                       # 6-Chamber RELOAD console UI
 ├── setup/
 │   ├── setup.ps1 / setup.sh          # One-time onboarding bootstrap
 │   └── requirements.txt              # Python dependencies

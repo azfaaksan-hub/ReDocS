@@ -16,8 +16,14 @@ Executed on Windows 11 (`Python 3.10.11`, PDF Engine: `wordcraft_cli`):
 | **4. Layer A & Container Hygiene** | `ReDocS ProsePolish` (`redocs_hygiene.py`) | `8` DOCX scrub actions, PDF Info + XMP cleared, `2/2` invisible chars stripped | **PASS** |
 | **5. Visual & Convention QA** | `ReDocS VisualGuard` (`redocs_qa.py`) | `2` balanced pages, `2/2` bold-prefix captions, `0` in-text citations, `0` warnings | **PASS** |
 | **6. Google Docs Scope-Lock Guard** | `ReDocS CloudSync` (`redocs_gdocs.py`) | Positive: `0` collateral edits (`exit=0`); Negative collateral edit blocked (`exit=2`) | **PASS** |
-| **7. Built-In Generic Starter Templates** | `ReDocS DocForge` (`assets/templates/`) | All 3 starter `.docx` templates verified (`academic-standard`, `compact-engineering`, `kti-paper`), `0` invisible chars | **PASS** |
+| **7. Built-In Generic Starter Templates** | `ReDocS DocForge` (`assets/templates/`) | All 4 starter `.docx` templates verified (`academic-standard`, `compact-engineering`, `kti-paper`, `prelab-worksheet`), `0` invisible chars | **PASS** |
 | **8. CLI Parity & Repo Link Audit** | All `ReDocS` CLIs & Markdown docs | `6/6` CloudSync subcommands present (`fetch`, `verify-scope`, `auth-status`, `auth-login`, `live-inspect`, `live-push-docx`), `0` broken links | **PASS** |
+| **9. Provenance Ledger & Pre-Lab Mode** | `redocs_evidence.py`, `redocs_docforge.py` | Emitted `evidence_ledger.json` (`used` + `duplicate` + missing detector), built Pre-Lab `.docx` without unrequested PDF | **PASS** |
+| **10. Citation Verifier & Rubric Grader** | `redocs_citations.py`, `redocs_qa.py` | Offline graceful fallback (`skipped_offline`, `exit=0`), cross-consistency passed, rubric `readiness_score = 100/100` | **PASS** |
+| **11. 3-Report Batch, LaTeX & Track Changes** | `redocs_docforge.py`, `redocs_latex.py`, `redocs_revision.py` | 3 isolated batch jobs (`0` cross-job contamination), selective `--outputs docx` skipped PDF, `.tex`/`.bib` & OOXML `<w:ins>`/`<w:del>` verified | **PASS** |
+| **12. ReDocS Engine App (CLI + Web AI)** | `engine/app.py`, `engine/compiler.py` | Scanned 3 batch jobs via FastAPI, compiled CLI Master Prompt + Web-Safe Prompt (`0` local paths) + `redocs_web_bundle.zip` | **PASS** |
+| **13. OS Pickers, Multi-File & EXE Builder** | `engine/app.py`, `engine/paths.py`, `engine/build_exe.py` | Loose multi-file upload (`PNG + CSV`), `output_dir` routed in CLI & scrubbed in Web AI, `_MEIPASS` path resolver, `.ico` & PyInstaller dry-run verified | **PASS** |
+| **14. Opt-In Verified Topics & MIT Stats** | `redocs_setup.py`, `redocs_stats.py`, `engine/app.py` | Default `share_verified_topics=False`, `0` silent telemetry, local counter + anonymous MIT-compliant GitHub Showcase Issue URL & auto-counter workflow verified | **PASS** |
 
 ### Visual Proof of Generated Sample Output
 

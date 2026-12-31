@@ -1,9 +1,10 @@
-"""ReDocS Evidence — Multimodal evidence scanner, deduplicator, and video-frame extractor."""
+"""ReDocS Evidence — Multimodal evidence scanner, provenance ledger, deduplicator, and video-frame extractor."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,10 @@ VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".webm"}
 DATA_EXTS = {".csv", ".tsv", ".xlsx", ".xls", ".json", ".txt"}
 DOC_EXTS = {".pdf", ".docx", ".pptx", ".md"}
 
+TEMPLATE_NAME_RE = re.compile(r"(template|format|draft_template|kop)", re.IGNORECASE)
+MODULE_NAME_RE = re.compile(r"(modul|module|manual|panduan|guide|jobsheet)", re.IGNORECASE)
+BLUR_NAME_RE = re.compile(r"(blur|corrupt|unreadable)", re.IGNORECASE)
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -24,7 +29,12 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def cmd_scan(source: Path, out_dir: Path | None) -> int:
+def scan_to_ledger(
+    source: Path,
+    out_dir: Path | None = None,
+    anomalies: list[dict] | None = None,
+) -> dict:
+    """Scan folder or ZIP, producing both backward-compatible manifest keys and v1.1 provenance ledger."""
     work_dir = source
     if source.is_file() and source.suffix.lower() == ".zip":
         if out_dir is None:
@@ -34,42 +44,157 @@ def cmd_scan(source: Path, out_dir: Path | None) -> int:
             zf.extractall(out_dir)
         work_dir = out_dir
 
-    manifest = {
-        "source": str(source),
-        "scanned_dir": str(work_dir),
-        "images": [],
-        "videos": [],
-        "data_files": [],
-        "documents": [],
-        "duplicates_skipped": [],
-    }
+    images: list[dict] = []
+    videos: list[dict] = []
+    data_files: list[dict] = []
+    documents: list[dict] = []
+    duplicates_skipped: list[dict] = []
+    items: list[dict] = []
     seen_hashes: dict[str, str] = {}
+
+    has_template = False
+    has_module = False
+    idx = 0
 
     for p in sorted(work_dir.rglob("*")):
         if not p.is_file():
             continue
+        if p.name in ("evidence_manifest.json", "evidence_ledger.json"):
+            continue
         ext = p.suffix.lower()
-        rel = str(p.relative_to(work_dir))
+        rel = str(p.relative_to(work_dir)).replace("\\", "/")
+        size_b = p.stat().st_size
+        digest = sha256_file(p)
+        short_sha = digest[:12]
+
+        category = None
         if ext in IMAGE_EXTS:
-            digest = sha256_file(p)
-            if digest in seen_hashes:
-                manifest["duplicates_skipped"].append({"file": rel, "duplicate_of": seen_hashes[digest]})
-                continue
-            seen_hashes[digest] = rel
-            manifest["images"].append({"file": rel, "bytes": p.stat().st_size})
+            category = "image"
         elif ext in VIDEO_EXTS:
-            manifest["videos"].append({"file": rel, "bytes": p.stat().st_size})
+            category = "video"
         elif ext in DATA_EXTS:
-            manifest["data_files"].append({"file": rel, "bytes": p.stat().st_size})
+            category = "data"
         elif ext in DOC_EXTS:
-            manifest["documents"].append({"file": rel, "bytes": p.stat().st_size})
+            category = "document"
+        else:
+            continue
+
+        idx += 1
+        item_id = f"ev-{idx:03d}"
+
+        if digest in seen_hashes:
+            orig = seen_hashes[digest]
+            if category == "image":
+                duplicates_skipped.append({"file": rel, "duplicate_of": orig})
+            items.append(
+                {
+                    "id": item_id,
+                    "path": rel,
+                    "category": category,
+                    "bytes": size_b,
+                    "sha256_short": short_sha,
+                    "status": "duplicate",
+                    "notes": f"Exact SHA-256 duplicate of {orig}",
+                }
+            )
+            continue
+
+        seen_hashes[digest] = rel
+
+        if category == "image" and (size_b < 256 or BLUR_NAME_RE.search(p.stem)):
+            items.append(
+                {
+                    "id": item_id,
+                    "path": rel,
+                    "category": category,
+                    "bytes": size_b,
+                    "sha256_short": short_sha,
+                    "status": "excluded_blur",
+                    "notes": "Excluded due to unreadable/blurry or sub-256B image payload",
+                }
+            )
+            continue
+
+        status = "used"
+        note = "Verified primary evidence"
+        if category == "image":
+            images.append({"file": rel, "bytes": size_b})
+        elif category == "video":
+            videos.append({"file": rel, "bytes": size_b})
+            note = "Video evidence (extract still frames as photo documentation if requested)"
+        elif category == "data":
+            data_files.append({"file": rel, "bytes": size_b})
+        elif category == "document":
+            documents.append({"file": rel, "bytes": size_b})
+            if ext == ".docx" and TEMPLATE_NAME_RE.search(p.stem):
+                has_template = True
+                note = "Detected lecturer/report template"
+            if MODULE_NAME_RE.search(p.stem):
+                has_module = True
+                note = "Detected lab module / practical guide"
+
+        items.append(
+            {
+                "id": item_id,
+                "path": rel,
+                "category": category,
+                "bytes": size_b,
+                "sha256_short": short_sha,
+                "status": status,
+                "notes": note,
+            }
+        )
+
+    missing_recommended: list[str] = []
+    if not has_template:
+        missing_recommended.append("lecturer_template")
+    if not has_module:
+        missing_recommended.append("lab_module")
+    if not images and not data_files and not videos:
+        missing_recommended.append("measurement_evidence")
+
+    ledger = {
+        "source": str(source),
+        "scanned_dir": str(work_dir),
+        "images": images,
+        "videos": videos,
+        "data_files": data_files,
+        "documents": documents,
+        "duplicates_skipped": duplicates_skipped,
+        "items": items,
+        "missing_recommended": missing_recommended,
+        "anomalies_or_failed_runs": list(anomalies or []),
+    }
 
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
+        manifest_compat = {
+            k: ledger[k]
+            for k in ("source", "scanned_dir", "images", "videos", "data_files", "documents", "duplicates_skipped")
+        }
         (out_dir / "evidence_manifest.json").write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(manifest_compat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-    print(json.dumps(manifest, indent=2, ensure_ascii=False))
+        (out_dir / "evidence_ledger.json").write_text(
+            json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    return ledger
+
+
+def cmd_scan(source: Path, out_dir: Path | None) -> int:
+    ledger = scan_to_ledger(source, out_dir)
+    manifest_compat = {
+        k: ledger[k]
+        for k in ("source", "scanned_dir", "images", "videos", "data_files", "documents", "duplicates_skipped")
+    }
+    print(json.dumps(manifest_compat, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_ledger(source: Path, out_dir: Path | None, anomaly_notes: list[str] | None = None) -> int:
+    anomalies = [{"trial": f"note-{i+1}", "issue": txt} for i, txt in enumerate(anomaly_notes or [])]
+    ledger = scan_to_ledger(source, out_dir, anomalies=anomalies)
+    print(json.dumps(ledger, indent=2, ensure_ascii=False))
     return 0
 
 
@@ -92,12 +217,17 @@ def cmd_extract_frames(video_path: Path, out_dir: Path, timestamps: list[str]) -
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ReDocS multimodal evidence scanner & video-frame extractor")
+    parser = argparse.ArgumentParser(description="ReDocS multimodal evidence scanner & provenance ledger")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_scan = sub.add_parser("scan", help="Scan folder or extract ZIP and build evidence_manifest.json")
     p_scan.add_argument("source", help="Directory or .zip archive")
     p_scan.add_argument("--out-dir", default=None, help="Output folder for extracted files & manifest")
+
+    p_led = sub.add_parser("ledger", help="Build full v1.1 evidence_ledger.json with provenance & missing checks")
+    p_led.add_argument("source", help="Directory or .zip archive")
+    p_led.add_argument("--out-dir", default=None, help="Output folder for evidence_ledger.json")
+    p_led.add_argument("--anomaly", action="append", default=[], help="Record an anomaly or failed trial note")
 
     p_vid = sub.add_parser("extract-frames", help="Extract crisp still frames from a lab video via ffmpeg")
     p_vid.add_argument("video", help="Path to video file (.mp4)")
@@ -107,6 +237,14 @@ def main() -> None:
     args = parser.parse_args()
     if args.cmd == "scan":
         sys.exit(cmd_scan(Path(args.source).resolve(), Path(args.out_dir).resolve() if args.out_dir else None))
+    elif args.cmd == "ledger":
+        sys.exit(
+            cmd_ledger(
+                Path(args.source).resolve(),
+                Path(args.out_dir).resolve() if args.out_dir else None,
+                args.anomaly,
+            )
+        )
     elif args.cmd == "extract-frames":
         sys.exit(cmd_extract_frames(Path(args.video).resolve(), Path(args.out_dir).resolve(), args.timestamps))
 

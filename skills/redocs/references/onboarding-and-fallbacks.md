@@ -23,6 +23,9 @@ When `redocs_setup.py status` reports no saved profile, ask these short onboardi
    - `inline-ieee` (Standard numbered `[1]` in-text citations)
    - `inline-apa` (Author-year `(Smith, 2024)` in-text citations)
 7. **Author Identity (Optional, stored locally outside Git):** Name, Student ID (NIM), Institution / Department.
+8. **Opt-In Anonymous Topic Showcase (Default `No / false` — App Development Data & MIT License Compliant):**
+   - *"Opt-in Berbagi Topik Anonim (Untuk Data Perkembangan Aplikasi ReDocS, 100% mematuhi Lisensi MIT — hanya bidang/topik & status lulus QA, TANPA nama, NIM, foto, atau isi laporan; dikirim hanya jika Anda klik/setujui) [y/N]"*
+   - *"Opt-in Anonymous Topic Sharing (For ReDocS application development metrics in full compliance with the MIT License — shares only subject topic & QA pass status, ZERO names, IDs, photos, or report content; submitted only via your explicit click/consent) [y/N]"*
 
 ---
 

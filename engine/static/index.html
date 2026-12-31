@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReDocS Engine — Zero-Token Lab Report &amp; Prompt Compiler</title>
+  <link rel="icon" type="image/png" href="/assets/emblem-redocs-p3r.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Pinned Top Warning Ribbon (Adaptive CLI vs Web AI & ID vs EN) -->
+  <div class="pinned-warning-bar" role="status" aria-live="polite">
+    <span class="warning-slash" aria-hidden="true"></span>
+    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3L2 21h20L12 3zm0 5.8l5.8 10.2H6.2L12 8.8zm-1 3.2v3.5h2V12h-2zm0 4.7v1.8h2v-1.8h-2z" fill="currentColor"/>
+    </svg>
+    <p id="topWarningText" class="warning-copy">
+      Jangan tutup AI / CLI yang sedang aktif. ReDocS Engine hanya memindai berkas dan menyusun Master Prompt siap pakai — tempelkan hasil prompt ke AI/CLI Anda untuk membuat laporan.
+    </p>
+    <div class="lang-switch" role="group" aria-label="UI Language">
+      <button type="button" id="btnUiId" class="chip-btn active" data-ui-lang="id">ID</button>
+      <button type="button" id="btnUiEn" class="chip-btn" data-ui-lang="en">EN</button>
+    </div>
+  </div>
+
+  <!-- Hero Studio Shell -->
+  <header class="hero-shell">
+    <img src="/assets/hero-bg-p3r.png" alt="" class="hero-backdrop" aria-hidden="true" />
+    <div class="hero-overlay"></div>
+    <div class="container hero-grid">
+      <div class="hero-brand">
+        <div class="brand-lockup">
+          <img src="/assets/emblem-redocs-p3r.png" alt="ReDocS Prism Emblem" class="brand-emblem" width="68" height="68" />
+          <div>
+            <p class="tactical-kicker">REPORTDOCSKILL // ZERO-TOKEN LOCAL COMPILER v1.2</p>
+            <h1>ReDocS Engine</h1>
+          </div>
+        </div>
+        <p id="heroSubtitle" class="hero-lead">
+          Pindai arsip praktikum dengan 0 token LLM, kunci format hemat token &amp; antrean batch (1–5 laporan), lalu kompilasi satu Master Prompt terverifikasi untuk AI CLI maupun AI Web.
+        </p>
+        <div class="telemetry-strip">
+          <span class="telemetry-pill" id="healthBadge">Engine: Checking...</span>
+          <span class="telemetry-pill" id="pdfEngineBadge">PDF: Detecting...</span>
+          <span class="telemetry-pill" id="verifiedRunsBadge">Verified Runs: 15+ Public • 0 Local</span>
+          <span class="telemetry-pill cyan" id="activeTargetBadge">Target: CLI Local Agent</span>
+        </div>
+      </div>
+
+      <!-- 6-Chamber RELOAD Tactical Wheel -->
+      <aside class="chamber-hud" aria-label="6-Chamber ReDocS Phase Wheel">
+        <div class="chamber-wheel-wrap" id="chamberWheelWrap">
+          <img src="/assets/reload-chamber-p3r.png" alt="ReDocS 6-Chamber Tactical Reload Wheel" id="reloadChamberImg" class="chamber-img" width="184" height="184" />
+        </div>
+        <ol class="chamber-list" id="chamberList">
+          <li class="chamber-slot armed" data-chamber="1"><span>01</span> INTAKE &amp; OUTPUT</li>
+          <li class="chamber-slot" data-chamber="2"><span>02</span> EVIDENCE LEDGER</li>
+          <li class="chamber-slot" data-chamber="3"><span>03</span> CLARIFICATION</li>
+          <li class="chamber-slot" data-chamber="4"><span>04</span> DOCFORGE SPEC</li>
+          <li class="chamber-slot" data-chamber="5"><span>05</span> VISUALGUARD QA</li>
+          <li class="chamber-slot" data-chamber="6"><span>06</span> CLOUDSYNC</li>
+        </ol>
+      </aside>
+    </div>
+  </header>
+
+  <main class="container workspace-grid">
+    <!-- STEP 1: Target Host, Batch & Token-Saving Output Formats -->
+    <section class="panel-card" aria-labelledby="step1Heading">
+      <div class="panel-header">
+        <span class="step-tag">01</span>
+        <div>
+          <h2 id="step1Heading">Target AI, Batch Laporan &amp; Format Hemat Token</h2>
+          <p class="panel-sub">Pilih tempat eksekusi AI, jumlah laporan sekaligus, dan hanya format keluaran yang benar-benar dibutuhkan.</p>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field-group">
+          <label class="field-label">Target Host AI</label>
+          <div class="segmented-toggle" role="radiogroup" aria-label="Target AI Host">
+            <button type="button" class="seg-btn active" id="hostCliBtn" data-host="cli">
+              CLI / Local Agent (agy, Claude Code, Codex, Cursor)
+            </button>
+            <button type="button" class="seg-btn" id="hostWebBtn" data-host="web">
+              Web AI Chat (ChatGPT, Claude.ai, Gemini Web)
+            </button>
+          </div>
+          <p class="helper-note" id="hostHelperNote">
+            Mode CLI memakai path lokal &amp; job_manifest.json langsung tanpa unggah ulang berkas.
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reportLangSelect">Bahasa Naskah &amp; Aturan Sitasi</label>
+          <div class="inline-pair">
+            <select id="reportLangSelect" class="studio-input">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+              <option value="bilingual">Bilingual (ID + EN)</option>
+            </select>
+            <select id="citationRuleSelect" class="studio-input">
+              <option value="bibliography-only">Tanpa Sitasi Paragraf (Daftar Pustaka Saja)</option>
+              <option value="inline-ieee">Sitasi Inline IEEE [1]</option>
+              <option value="inline-apa">Sitasi Inline APA (Penulis, Tahun)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Format Keluaran (Hemat Token — Pilih Seperlunya)</label>
+          <div class="checkbox-row">
+            <label class="check-pill"><input type="checkbox" name="outFmt" value="docx" checked /> <span>Word (.docx)</span></label>
+            <label class="check-pill"><input type="checkbox" name="outFmt" value="pdf" checked /> <span>PDF (.pdf)</span></label>
+            <label class="check-pill"><input type="checkbox" name="outFmt" value="latex" /> <span>LaTeX (.tex + .bib)</span></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Antrean Laporan (Single vs Batch Terisolasi)</label>
+          <div class="batch-actions">
+            <button type="button" class="action-btn ghost" id="btnPreset1">1 Laporan</button>
+            <button type="button" class="action-btn ghost" id="btnPreset3">Batch 3 Laprak Sekaligus</button>
+            <button type="button" class="action-btn secondary" id="btnAddJob">+ Tambah Slot Laporan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 & 3: Evidence Dropzone + Per-Job Cards + Smart Clarification Drawer -->
+    <section class="panel-card" aria-labelledby="step2Heading">
+      <div class="panel-header">
+        <span class="step-tag">02</span>
+        <div>
+          <h2 id="step2Heading">Pindai Folder / ZIP Bukti Praktikum &amp; Klarifikasi Cerdas</h2>
+          <p class="panel-sub">Masukkan path folder/ZIP lokal atau unggah .zip langsung (chat WhatsApp, foto osiloskop/alat, CSV, modul, lapsem, template).</p>
+        </div>
+      </div>
+
+      <div class="dropzone-banner">
+        <img src="/assets/dropzone-visual-p3r.png" alt="Evidence Archive Scanner" class="dropzone-art" width="240" height="135" />
+        <div class="dropzone-copy">
+          <h3>Zero-Token Evidence Provenance Ledger</h3>
+          <p>Setiap slot laporan dipindai secara terpisah di Python lokal (0 token LLM): mendeteksi foto valid, menyaring duplikat SHA-256, dan otomatis membuka laci klarifikasi jika template dosen atau modul belum ada.</p>
+          <button type="button" class="action-btn primary" id="btnScanAll">Pindai Semua Slot Laporan (0 Token)</button>
+        </div>
+      </div>
+
+      <div id="jobsContainer" class="jobs-stack"></div>
+    </section>
+
+    <!-- STEP 4: 6-Chamber RELOAD & One-Shot Master Prompt Console -->
+    <section class="panel-card reload-console" aria-labelledby="step4Heading">
+      <div class="panel-header">
+        <span class="step-tag">04</span>
+        <div>
+          <h2 id="step4Heading">6-Chamber RELOAD &amp; One-Shot Master Prompt</h2>
+          <p class="panel-sub">Kompilasi seluruh bukti, pilihan format, dan aturan anti-fabrikasi menjadi 1 Master Prompt siap eksekusi.</p>
+        </div>
+      </div>
+
+      <div class="reload-trigger-row">
+        <button type="button" class="reload-fire-btn" id="btnReloadCompile">
+          <span class="fire-tag">RELOAD</span>
+          <span>KOMPILASI ONE-SHOT MASTER PROMPT</span>
+        </button>
+        <span id="compileStatusMsg" class="status-inline">Siap dikompilasi.</span>
+      </div>
+
+      <!-- Second Pinned Warning Banner + Mandatory Adaptive Confirmation Checkbox -->
+      <div class="pre-copy-gate" id="preCopyGate">
+        <p id="gateWarningText" class="gate-warning-text">
+          Jangan tutup AI / CLI yang sedang aktif. ReDocS Engine hanya menyusun Master Prompt — tempelkan prompt ini ke sesi AI/CLI Anda untuk mengeksekusi pembuatan laporan.
+        </p>
+        <label class="confirm-check-wrap" for="confirmSessionOpen">
+          <input type="checkbox" id="confirmSessionOpen" />
+          <span id="confirmCheckboxLabel">Saya paham — sesi AI/CLI saya masih terbuka dan siap menerima Master Prompt.</span>
+        </label>
+      </div>
+
+      <div class="prompt-toolbar">
+        <button type="button" class="action-btn primary" id="btnCopyPrompt" disabled>Salin Master Prompt</button>
+        <a id="btnDownloadWebBundle" class="action-btn secondary hidden disabled-link" href="#" download>Unduh redocs_web_bundle.zip</a>
+        <span id="manifestSavedPath" class="mono-badge"></span>
+      </div>
+
+      <label class="sr-only" for="compiledPromptOutput">Hasil One-Shot Master Prompt</label>
+      <textarea id="compiledPromptOutput" class="prompt-textarea" rows="11" readonly placeholder="Klik 'RELOAD — KOMPILASI ONE-SHOT MASTER PROMPT' setelah mengatur slot laporan di atas..."></textarea>
+    </section>
+
+    <!-- STEP 5: Post-Run VisualGuard QA & Hygiene Viewer -->
+    <section class="panel-card" aria-labelledby="step5Heading">
+      <div class="panel-header">
+        <span class="step-tag">05</span>
+        <div>
+          <h2 id="step5Heading">VisualGuard QA, Skor Kesiapan &amp; Pembersih Higiene</h2>
+          <p class="panel-sub">Setelah AI selesai membuat laporan, uji PDF/DOCX secara deterministik dan lihat pratinjau halaman.</p>
+        </div>
+      </div>
+
+      <div class="qa-form-grid">
+        <div>
+          <label class="field-label" for="qaPdfPath">Path File PDF Hasil (opsional bila hanya Word)</label>
+          <input type="text" id="qaPdfPath" class="studio-input" placeholder="contoh: examples/sample-rc-circuit/output/Sample_Lab_Report_RC_Circuit.pdf" />
+        </div>
+        <div>
+          <label class="field-label" for="qaDocxPath">Path File DOCX Hasil</label>
+          <input type="text" id="qaDocxPath" class="studio-input" placeholder="contoh: examples/sample-rc-circuit/output/Sample_Lab_Report_RC_Circuit.docx" />
+        </div>
+        <div>
+          <label class="field-label" for="qaTopicInput">Topik / Bidang Laporan (Opsional &amp; Anonim)</label>
+          <input type="text" id="qaTopicInput" class="studio-input" placeholder="mis. Kimia Analitik / Sistem Kendali SCADA / Biologi" />
+          <p class="helper-note">Untuk data perkembangan aplikasi ReDocS • 100% Anonim (tanpa nama/isi dokumen) • Patuh Lisensi MIT.</p>
+        </div>
+      </div>
+      <div class="qa-actions">
+        <label class="check-pill"><input type="checkbox" id="qaForbidCite" checked /> <span>Cek Tanpa Sitasi Paragraf</span></label>
+        <label class="check-pill"><input type="checkbox" id="qaCleanHygiene" /> <span>Bersihkan Layer A Unicode &amp; Metadata Sekalian</span></label>
+        <button type="button" class="action-btn secondary" id="btnRunQa">Jalankan Audit VisualGuard</button>
+        <a id="btnShareShowcase" class="action-btn ghost hidden" href="#" target="_blank" rel="noopener noreferrer">
+          Bagikan Topik Terverifikasi ke Showcase GitHub (Opsional)
+        </a>
+      </div>
+
+      <div id="qaResultBox" class="qa-result-box hidden"></div>
+      <div id="qaPreviewGrid" class="qa-preview-grid"></div>
+    </section>
+  </main>
+
+  <footer class="container studio-footer">
+    <span>ReportDocSkill (ReDocS) v1.2.0 — MIT License</span>
+    <span>Original Sci-Fi Glass Studio UI • Zero-Fabrication Academic Engine</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

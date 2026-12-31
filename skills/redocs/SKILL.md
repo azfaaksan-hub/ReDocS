@@ -32,13 +32,19 @@ Load supporting files only when entering the corresponding phase:
   4. [Role 4 — Academic Writer & Document Builder / Penulis Akademis & Pembangun Dokumen](./agents/role-4-academic-writer-builder.md)
   5. [Role 5 — Visual QA & Prose Hygiene Auditor / Auditor Kualitas & Higiene Prosa](./agents/role-5-qa-hygiene-auditor.md)
   6. [Role 6 — Collaborative Google Docs Sync Editor / Spesialis Sinkronisasi Google Docs](./agents/role-6-gdocs-sync-editor.md)
-- **Standalone Python Modules (`scripts/`):**
-  - `scripts/redocs_setup.py` — First-time profile & environment probe
-  - `scripts/redocs_evidence.py` — ZIP/photo/CSV/video-frame evidence triage
-  - `scripts/redocs_docforge.py` — Cross-platform DOCX builder & PDF exporter
-  - `scripts/redocs_qa.py` — Automated PDF/DOCX visual & convention QA
+  7. *(Optional / On-Demand)* [Role 7 — Revision & Peer-Review Specialist / Spesialis Revisi & Peer-Review](./agents/role-7-revision-reviewer.md)
+- **Standalone Python Modules (`scripts/`) & Companion Engine (`engine/`):**
+  - `scripts/redocs_setup.py` — First-time profile (`workflow_mode`, `default_outputs`) & environment probe
+  - `scripts/redocs_evidence.py` — ZIP/photo/CSV/video-frame triage & `evidence_ledger.json` provenance tracker
+  - `scripts/redocs_docforge.py` — Cross-platform DOCX/PDF/LaTeX builder, Pre-Lab generator, `style-profile.json` loader & isolated batch runner (`1..N`)
+  - `scripts/redocs_qa.py` — VisualGuard PDF/DOCX QA, `--metrics` cross-consistency checker & `--rubric` readiness grader
+  - `scripts/redocs_citations.py` — Zero-API-key CrossRef/OpenAlex reference verifier with `--offline` graceful fallback
   - `scripts/redocs_hygiene.py` — Layer A invisible-Unicode & container metadata cleaner
+  - `scripts/redocs_latex.py` — LaTeX / Overleaf `.tex` + `.bib` export adapter
+  - `scripts/redocs_revision.py` — OOXML Word Track Changes (`<w:ins>`/`<w:del>`) & Response-to-Reviewer matrix builder
+  - `scripts/redocs_stats.py` — Privacy-first local verified run counter & opt-in anonymous MIT-compliant GitHub Showcase link builder (`0` silent telemetry)
   - `scripts/redocs_gdocs.py` — Google Docs Mode A (zero-auth) & Mode B (OAuth live sync)
+  - `../../engine/run_engine.py` — Companion **ReDocS Engine App** (`--app` desktop window, 0-token scanner, Dual CLI/Web AI One-Shot Master Prompt compiler)
 
 ---
 

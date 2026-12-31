@@ -234,7 +234,12 @@ def main() -> None:
 
     # 7. Built-in generic starter templates integrity
     tpl_dir = REPO_ROOT / "skills" / "redocs" / "assets" / "templates"
-    expected_tpls = ["academic-standard.docx", "compact-engineering.docx", "kti-paper.docx"]
+    expected_tpls = [
+        "academic-standard.docx",
+        "compact-engineering.docx",
+        "kti-paper.docx",
+        "prelab-worksheet.docx",
+    ]
     for name in expected_tpls:
         tp = tpl_dir / name
         assert tp.exists(), f"Missing starter template: {tp}"
@@ -265,6 +270,489 @@ def main() -> None:
                 broken.append((str(md.relative_to(REPO_ROOT)), tgt))
     assert not broken, f"Broken Markdown links found: {broken}"
     results["8_cli_and_links"] = {"status": "PASS", "gdocs_subcommands": 6, "broken_links": 0}
+
+    # 9. v1.1.0 Profile extension, Evidence Provenance Ledger & Pre-Lab mode
+    tmp_profile = TMP_DIR / "test_profile.json"
+    rc_cfg = setup_mod.configure_profile(
+        profile_path=tmp_profile,
+        workflow_mode="engine-app",
+        default_outputs=["docx", "latex"],
+        language="id",
+    )
+    assert rc_cfg["workflow_mode"] == "engine-app" and rc_cfg["default_outputs"] == ["docx", "latex"]
+
+    ledger_dir = TMP_DIR / "ev_ledger_test"
+    ledger_src = TMP_DIR / "ev_ledger_src"
+    ledger_src.mkdir(parents=True, exist_ok=True)
+    img_bytes = (REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.png").read_bytes()
+    (ledger_src / "oscilloscope_01.png").write_bytes(img_bytes)
+    (ledger_src / "oscilloscope_01_copy.png").write_bytes(img_bytes)  # exact duplicate
+    (ledger_src / "readings.csv").write_text("t,v\n0,0.0\n1,3.12\n", encoding="utf-8")
+    ledger = evidence.scan_to_ledger(
+        ledger_src,
+        ledger_dir,
+        anomalies=[{"trial": "run-2", "issue": "probe slipped at t=4s"}],
+    )
+    assert (ledger_dir / "evidence_ledger.json").exists(), "evidence_ledger.json not emitted"
+    statuses = [it["status"] for it in ledger["items"]]
+    assert "used" in statuses and "duplicate" in statuses, f"Expected used+duplicate in ledger: {statuses}"
+    assert "lecturer_template" in ledger["missing_recommended"]
+    assert "lab_module" in ledger["missing_recommended"]
+    assert len(ledger["anomalies_or_failed_runs"]) == 1
+
+    prelab_dir = TMP_DIR / "prelab_out"
+    prelab_res = docforge.build_from_spec(
+        {
+            "title": "PRE-LAB WORKSHEET: RC TRANSIENT RESPONSE",
+            "author": "Lab Student",
+            "course": "Instrumentation Lab",
+            "objectives": ["Measure RC charging curve", "Determine time constant tau"],
+            "theory": "First-order RC circuits satisfy Vc(t) = Vs * (1 - exp(-t / (R*C))).",
+            "procedure": ["Connect R = 10 kOhm and C = 100 uF in series", "Record Vc every 0.5 s"],
+            "observation_columns": ["Trial", "Time t (s)", "Measured Vc (V)", "Notes"],
+            "observation_blank_rows": 5,
+        },
+        out_dir=prelab_dir,
+        stem="PreLab_RC",
+        mode="prelab",
+        outputs=["docx"],
+    )
+    assert Path(prelab_res["docx"]).exists() and prelab_res.get("pdf") is None
+    results["9_evidence_ledger_and_prelab"] = {
+        "status": "PASS",
+        "ledger_items": len(ledger["items"]),
+        "missing_detected": ledger["missing_recommended"],
+        "prelab_docx": Path(prelab_res["docx"]).name,
+    }
+
+    # 10. v1.1.0 Citation Reality Checker (offline graceful fallback) & Rubric + Cross-Consistency Grader
+    import redocs_citations as citations
+
+    refs = citations.extract_references(docx_out)
+    assert len(refs) >= 1, "Failed to extract bibliography from sample DOCX"
+    cit_rep = citations.verify_references(
+        refs + [{"raw": "10.1109/5.771073 — Sample DOI entry", "doi": "10.1109/5.771073", "title": "Sample"}],
+        offline=True,
+    )
+    assert cit_rep["summary"]["skipped_offline"] >= 1 and cit_rep["exit_code"] == 0
+
+    metrics_file = TMP_DIR / "rc_metrics.json"
+    metrics_file.write_text(
+        json.dumps({"mean_error_pct": stats["mean_error_pct"], "v_at_tau": 3.12}, indent=2),
+        encoding="utf-8",
+    )
+    rubric_file = TMP_DIR / "lecturer_rubric.json"
+    rubric_file.write_text(
+        json.dumps(
+            {
+                "required_headings": ["CHAPTER 1 INTRODUCTION", "CHAPTER 2 RESULTS", "CHAPTER 3 CONCLUSION", "REFERENCES"],
+                "require_bold_prefix_captions": True,
+                "forbid_in_text_citations": True,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    graded = qa.audit_pdf_and_docx(
+        pdf_out,
+        docx_out,
+        forbid_in_text_citations=True,
+        check_bold_prefix_captions=True,
+        check_orphan_headings=True,
+        metrics_path=metrics_file,
+        rubric_path=rubric_file,
+    )
+    assert graded["metrics_consistency"]["passed"], f"Metrics consistency failed: {graded['metrics_consistency']}"
+    assert graded["rubric_evaluation"]["readiness_score"] >= 95, f"Low rubric score: {graded['rubric_evaluation']}"
+    results["10_citations_offline_and_rubric"] = {
+        "status": "PASS",
+        "refs_extracted": len(refs),
+        "offline_status": "skipped_offline (exit=0)",
+        "readiness_score": graded["rubric_evaluation"]["readiness_score"],
+    }
+
+    # 11. v1.1.0 / v1.2.0 Batch 3-Report Isolation, Selective Outputs, Style Profile, LaTeX & Word Track Changes
+    import redocs_latex as latex_mod
+    import redocs_revision as revision_mod
+
+    style_preset = REPO_ROOT / "skills" / "redocs" / "assets" / "style-profiles" / "compact-engineering.json"
+    assert style_preset.exists(), "Missing bundled style-profile preset"
+
+    batch_root = TMP_DIR / "batch_3_jobs"
+    batch_manifest = {
+        "batch_id": "eval-batch-3",
+        "jobs": [
+            {
+                "job_id": "job-01-ohm",
+                "mode": "full",
+                "outputs": ["docx"],
+                "style_profile": str(style_preset),
+                "out_dir": str(batch_root / "job-01-ohm"),
+                "stem": "Laprak_01_Ohm",
+                "spec": {
+                    "title": "EXPERIMENT 01: OHM LAW VERIFICATION",
+                    "sections": [{"heading": "1. RESULTS", "body": "Unique marker OHM_MARKER_101 measured V=5.00V at I=0.50A."}],
+                },
+            },
+            {
+                "job_id": "job-02-kirchhoff",
+                "mode": "prelab",
+                "outputs": ["docx", "latex"],
+                "out_dir": str(batch_root / "job-02-kirchhoff"),
+                "stem": "Laprak_02_Kirchhoff",
+                "spec": {
+                    "title": "EXPERIMENT 02: KIRCHHOFF LOOP PRE-LAB",
+                    "objectives": ["Verify KVL around dual-loop DC network (KVL_MARKER_202)"],
+                    "theory": "Algebraic sum of voltages equals zero.",
+                    "procedure": ["Measure branch drops V1, V2, V3"],
+                    "observation_columns": ["Branch", "V_measured (V)"],
+                    "observation_blank_rows": 3,
+                    "references": [{"key": "boylestad2016", "author": "R. L. Boylestad", "title": "Introductory Circuit Analysis", "year": "2016"}],
+                },
+            },
+            {
+                "job_id": "job-03-rlc",
+                "mode": "kti",
+                "outputs": ["latex"],
+                "out_dir": str(batch_root / "job-03-rlc"),
+                "stem": "Laprak_03_RLC",
+                "spec": {
+                    "title": "EXPERIMENT 03: RLC RESONANCE STUDY",
+                    "sections": [{"heading": "1. INTRODUCTION", "body": "Unique marker RLC_MARKER_303 resonance f0 = 1.59 kHz."}],
+                    "references": [{"key": "hayt2019", "author": "W. H. Hayt", "title": "Engineering Circuit Analysis", "year": "2019"}],
+                },
+            },
+        ],
+    }
+    manifest_path = batch_root / "job_manifest.json"
+    batch_root.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(batch_manifest, indent=2), encoding="utf-8")
+    batch_res = docforge.run_batch_manifest(manifest_path)
+    assert len(batch_res["jobs"]) == 3
+    # Verify selective outputs & zero cross-job contamination
+    j1_docx = Path(batch_res["jobs"][0]["outputs"]["docx"])
+    assert j1_docx.exists() and not j1_docx.with_suffix(".pdf").exists(), "Selective --outputs docx must skip PDF!"
+    j1_text = "\n".join(p.text for p in Document(str(j1_docx)).paragraphs)
+    assert "OHM_MARKER_101" in j1_text and "KVL_MARKER_202" not in j1_text and "RLC_MARKER_303" not in j1_text
+    j2_tex = Path(batch_res["jobs"][1]["outputs"]["latex"])
+    j3_tex = Path(batch_res["jobs"][2]["outputs"]["latex"])
+    assert j2_tex.exists() and j3_tex.exists() and not (batch_root / "job-03-rlc" / "Laprak_03_RLC.docx").exists()
+    j3_tex_txt = j3_tex.read_text(encoding="utf-8")
+    assert r"RLC\_MARKER\_303" in j3_tex_txt and "OHM" not in j3_tex_txt
+
+    # Verify Word Track Changes + Role 7 spec existence
+    role7_md = REPO_ROOT / "skills" / "redocs" / "agents" / "role-7-revision-reviewer.md"
+    assert role7_md.exists(), "Missing optional Role 7 spec"
+    rev_docx = TMP_DIR / "revised_track_changes.docx"
+    rev_resp = TMP_DIR / "Response_to_Reviewer.md"
+    rev_out = revision_mod.apply_track_changes(
+        j1_docx,
+        {
+            "author": "ReDocS Reviewer",
+            "edits": [
+                {
+                    "find": "V=5.00V",
+                    "replace": "V = 5.00 V (±0.02 V)",
+                    "reviewer_comment": "Please state instrument uncertainty.",
+                    "author_response": "Added ±0.02 V voltmeter uncertainty.",
+                }
+            ],
+        },
+        rev_docx,
+        rev_resp,
+    )
+    assert rev_out["applied"] == 1 and rev_docx.exists() and rev_resp.exists()
+    with docforge.zipfile_open_xml(rev_docx, "word/document.xml") as doc_xml:
+        assert "w:ins" in doc_xml and "w:del" in doc_xml, "OOXML Track Changes tags missing"
+
+    results["11_batch_and_selective_outputs"] = {
+        "status": "PASS",
+        "batch_jobs": 3,
+        "selective_docx_skipped_pdf": True,
+        "latex_outputs": 2,
+        "track_changes_applied": rev_out["applied"],
+    }
+
+    # 12. v1.2.0 ReDocS Engine App API (FastAPI), Dual CLI/Web Prompt Compiler, Web Bundle & P3R Assets
+    sys.path.insert(0, str(REPO_ROOT))
+    from fastapi.testclient import TestClient
+    from engine.app import create_app
+
+    for asset_name in ("emblem-redocs-p3r.png", "hero-bg-p3r.png", "dropzone-visual-p3r.png", "reload-chamber-p3r.png"):
+        assert (REPO_ROOT / "engine" / "assets" / asset_name).exists(), f"Missing P3R asset: {asset_name}"
+
+    client = TestClient(create_app(workspace_dir=TMP_DIR / "engine_ws"))
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200 and r_health.json()["status"] == "ok"
+
+    r_ui = client.get("/")
+    assert r_ui.status_code == 200
+    ui_html = r_ui.text
+    assert "reload-chamber-p3r.png" in ui_html and "dropzone-visual-p3r.png" in ui_html
+
+    # Scan 3 isolated jobs through Engine API
+    r_scan = client.post(
+        "/api/jobs/scan",
+        json={
+            "jobs": [
+                {"job_id": "job-01", "title": "RC Transient", "source_path": str(SAMPLE_DIR / "data")},
+                {"job_id": "job-02", "title": "Oscilloscope Calibration", "source_path": str(ledger_src)},
+                {"job_id": "job-03", "title": "RLC Filter", "source_path": str(SAMPLE_DIR / "data")},
+            ]
+        },
+    )
+    assert r_scan.status_code == 200, r_scan.text
+    scan_data = r_scan.json()
+    assert len(scan_data["jobs"]) == 3
+
+    # Compile One-Shot Master Prompt for CLI Local Agent
+    r_cli = client.post(
+        "/api/jobs/compile-prompt",
+        json={
+            "target_host": "cli",
+            "language": "id",
+            "outputs": ["docx", "pdf"],
+            "confirmed_session_open": True,
+            "jobs": [
+                {
+                    "job_id": j["job_id"],
+                    "title": j["title"],
+                    "mode": "full",
+                    "template": "academic-standard",
+                    "source_path": j["scanned_dir"],
+                    "clarifications": {"objective": "Verify transient response", "variables": "t (s), Vc (V)"},
+                }
+                for j in scan_data["jobs"]
+            ],
+        },
+    )
+    assert r_cli.status_code == 200, r_cli.text
+    cli_payload = r_cli.json()
+    assert "job-01" in cli_payload["master_prompt"] and "job-03" in cli_payload["master_prompt"]
+    assert Path(cli_payload["manifest_path"]).exists()
+
+    # Compile Web-Safe Master Prompt + redocs_web_bundle.zip for Web AI Chat (0 local paths!)
+    r_web = client.post(
+        "/api/jobs/compile-prompt",
+        json={
+            "target_host": "web",
+            "language": "id",
+            "outputs": ["docx"],
+            "confirmed_session_open": True,
+            "jobs": [
+                {
+                    "job_id": "job-01",
+                    "title": "Oscilloscope Calibration",
+                    "mode": "full",
+                    "template": "academic-standard",
+                    "source_path": str(ledger_src),
+                    "clarifications": {"objective": "Calibrate probe", "variables": "t, v"},
+                }
+            ],
+        },
+    )
+    assert r_web.status_code == 200, r_web.text
+    web_payload = r_web.json()
+    assert "C:\\" not in web_payload["master_prompt"] and "/Users/" not in web_payload["master_prompt"], (
+        "Web AI prompt leaked local filesystem path!"
+    )
+    assert "redocs_web_bundle.zip" in web_payload["master_prompt"]
+    r_bundle = client.get(web_payload["web_bundle_url"])
+    assert r_bundle.status_code == 200 and len(r_bundle.content) > 100
+
+    # Verify post-run QA endpoint
+    r_ver = client.post(
+        "/api/jobs/verify",
+        json={"pdf_path": str(pdf_out), "docx_path": str(docx_out), "forbid_in_text_citations": True},
+    )
+    assert r_ver.status_code == 200 and r_ver.json()["qa"]["passed"] is True
+
+    results["12_engine_api_and_prompt_compiler"] = {
+        "status": "PASS",
+        "scanned_batch_jobs": 3,
+        "cli_prompt_chars": len(cli_payload["master_prompt"]),
+        "web_bundle_bytes": len(r_bundle.content),
+        "web_prompt_zero_local_paths": True,
+    }
+
+    # 13. Native OS Picker API, Multi-File Upload, Target output_dir & ReDocS-Engine.exe Builder
+    from engine import build_exe, paths as engine_paths
+
+    # Verify get_resource_root() normal & simulated PyInstaller _MEIPASS mode
+    assert engine_paths.get_resource_root() == REPO_ROOT
+    fake_meipass = TMP_DIR / "fake_meipass"
+    fake_meipass.mkdir(parents=True, exist_ok=True)
+    setattr(sys, "_MEIPASS", str(fake_meipass))
+    try:
+        assert engine_paths.get_resource_root() == fake_meipass.resolve()
+    finally:
+        delattr(sys, "_MEIPASS")
+
+    # Multi-file loose upload (PNG + CSV together without pre-zipping)
+    r_multi = client.post(
+        "/api/jobs/upload-files",
+        data={"job_id": "job-multifile", "title": "Loose Multi-File Lab"},
+        files=[
+            ("files", ("scope_capture.png", img_bytes, "image/png")),
+            ("files", ("voltage_log.csv", b"t,v\n0,0.0\n1,4.95\n", "text/csv")),
+        ],
+    )
+    assert r_multi.status_code == 200, r_multi.text
+    multi_job = r_multi.json()["jobs"][0]
+    assert multi_job["counts"]["images"] == 1 and multi_job["counts"]["data_files"] == 1
+
+    # Target output_dir in CLI vs Web AI prompt compilation + open-folder validation
+    target_out_dir = TMP_DIR / "custom_target_output"
+    target_out_dir.mkdir(parents=True, exist_ok=True)
+    r_cli_out = client.post(
+        "/api/jobs/compile-prompt",
+        json={
+            "target_host": "cli",
+            "language": "id",
+            "outputs": ["docx"],
+            "confirmed_session_open": True,
+            "jobs": [
+                {
+                    "job_id": "job-01",
+                    "title": "Output Dir Routing Test",
+                    "mode": "full",
+                    "template": "academic-standard",
+                    "source_path": multi_job["scanned_dir"],
+                    "output_dir": str(target_out_dir),
+                }
+            ],
+        },
+    )
+    assert r_cli_out.status_code == 200, r_cli_out.text
+    cli_out_data = r_cli_out.json()
+    assert str(target_out_dir) in cli_out_data["master_prompt"], "CLI prompt must include target output_dir"
+    saved_mf = json.loads(Path(cli_out_data["manifest_path"]).read_text(encoding="utf-8"))
+    assert saved_mf["jobs"][0]["output_dir"] == str(target_out_dir)
+
+    r_web_out = client.post(
+        "/api/jobs/compile-prompt",
+        json={
+            "target_host": "web",
+            "language": "id",
+            "outputs": ["docx"],
+            "confirmed_session_open": True,
+            "jobs": [
+                {
+                    "job_id": "job-01",
+                    "title": "Web Output Dir Guard Test",
+                    "mode": "full",
+                    "template": "academic-standard",
+                    "source_path": multi_job["scanned_dir"],
+                    "output_dir": str(target_out_dir),
+                }
+            ],
+        },
+    )
+    assert r_web_out.status_code == 200, r_web_out.text
+    web_out_prompt = r_web_out.json()["master_prompt"]
+    assert str(target_out_dir) not in web_out_prompt and "C:\\" not in web_out_prompt and "/Users/" not in web_out_prompt
+
+    # System open-folder (dry_run + 400 on nonexistent path) & pick-path headless dry_run
+    r_open_ok = client.post("/api/system/open-folder", json={"path": str(target_out_dir), "dry_run": True})
+    assert r_open_ok.status_code == 200 and r_open_ok.json()["status"] == "ready"
+    r_open_bad = client.post("/api/system/open-folder", json={"path": str(TMP_DIR / "does_not_exist_999")})
+    assert r_open_bad.status_code == 400
+    r_pick_dry = client.post("/api/system/pick-path", json={"mode": "folder", "dry_run": True})
+    assert r_pick_dry.status_code == 200 and r_pick_dry.json()["mode"] == "folder"
+
+    # PyInstaller --onedir + Inno Setup .iss dry-run builder & multi-res .ico converter
+    ico_tmp = TMP_DIR / "emblem-redocs-p3r.ico"
+    iss_tmp = TMP_DIR / "ReDocS-Engine.iss"
+    dry_info = build_exe.prepare_exe_build(ico_out=ico_tmp, iss_out=iss_tmp, mode="onedir", dry_run=True)
+    assert ico_tmp.exists() and ico_tmp.stat().st_size > 200, "Multi-res .ico icon was not created"
+    assert iss_tmp.exists() and "PrivilegesRequired=lowest" in iss_tmp.read_text(encoding="utf-8")
+    cmd_joined = " ".join(dry_info["pyinstaller_cmd"])
+    for expected_tok in ("--onedir", "--noconsole", "ReDocS-Engine", "engine/assets", "engine/static", "skills/redocs/assets"):
+        assert expected_tok in cmd_joined.replace("\\", "/"), f"Missing '{expected_tok}' in PyInstaller command: {cmd_joined}"
+
+    results["13_picker_multifile_and_exe_builder"] = {
+        "status": "PASS",
+        "multifile_items": multi_job["counts"]["used_items"],
+        "cli_output_dir_routed": True,
+        "web_output_dir_scrubbed": True,
+        "ico_bytes": ico_tmp.stat().st_size,
+    }
+
+    # 14. Opt-In Verified Topics & Development Stats (0 silent telemetry, MIT-compliant)
+    import urllib.parse
+    import redocs_stats as stats_mod
+
+    optin_profile = TMP_DIR / "optin_profile.json"
+    p_def = setup_mod.load_profile(optin_profile)
+    assert p_def["share_verified_topics"] is False, "share_verified_topics MUST default to False (strictly opt-in)"
+    p_on = setup_mod.configure_profile(profile_path=optin_profile, share_verified_topics=True)
+    assert p_on["share_verified_topics"] is True
+
+    tmp_stats = TMP_DIR / "usage_stats.json"
+    stats_mod.record_verified_run(
+        topic="Analytical Chemistry — Acid-Base Titration",
+        mode="full",
+        outputs=["docx", "pdf"],
+        readiness_score=100,
+        stats_path=tmp_stats,
+    )
+    s2 = stats_mod.record_verified_run(
+        topic="Industrial IoT — Modbus Telemetry",
+        mode="kti",
+        outputs=["latex"],
+        readiness_score=98,
+        stats_path=tmp_stats,
+    )
+    assert s2["total_verified_reports"] == 2 and len(s2["unique_topics"]) == 2
+
+    issue_url = stats_mod.build_showcase_issue_url(
+        topic="Analytical Chemistry — Acid-Base Titration",
+        mode="full",
+        outputs=["docx", "pdf"],
+        readiness_score=100,
+    )
+    decoded_url = urllib.parse.unquote_plus(issue_url)
+    assert "github.com/azfaaksan-hub/ReDocS/issues/new" in issue_url
+    assert "labels=verified-topic" in issue_url
+    assert "MIT License" in decoded_url and "perkembangan aplikasi" in decoded_url.lower()
+    assert "C:\\" not in decoded_url and "/Users/" not in decoded_url
+
+    # Test Engine App stats & verify -> showcase_issue_url integration (isolated stats_path)
+    client_stats = TestClient(
+        create_app(workspace_dir=TMP_DIR / "engine_ws_stats", profile_path=optin_profile, stats_path=tmp_stats)
+    )
+    r_st0 = client_stats.get("/api/stats")
+    assert r_st0.status_code == 200 and r_st0.json()["local_verified_reports"] == 2
+    assert r_st0.json()["share_verified_topics"] is True
+
+    r_ver_topic = client_stats.post(
+        "/api/jobs/verify",
+        json={
+            "pdf_path": str(pdf_out),
+            "docx_path": str(docx_out),
+            "forbid_in_text_citations": True,
+            "topic": "Chemical Titration",
+        },
+    )
+    assert r_ver_topic.status_code == 200, r_ver_topic.text
+    vt_data = r_ver_topic.json()
+    assert "github.com/azfaaksan-hub/ReDocS/issues/new" in (vt_data.get("showcase_issue_url") or "")
+    r_st1 = client_stats.get("/api/stats")
+    assert r_st1.json()["local_verified_reports"] == 3 and "Chemical Titration" in r_st1.json()["unique_topics"]
+
+    pub_topics_file = REPO_ROOT / "docs" / "verified_topics.json"
+    wf_topics_file = REPO_ROOT / ".github" / "workflows" / "update-verified-topics.yml"
+    assert pub_topics_file.exists() and wf_topics_file.exists()
+    pub_topics = json.loads(pub_topics_file.read_text(encoding="utf-8"))
+    assert pub_topics["baseline_count"] == 15 and pub_topics["total_count"] >= 15
+
+    results["14_optin_verified_topics_tracker"] = {
+        "status": "PASS",
+        "default_opt_in": False,
+        "recorded_local_runs": r_st1.json()["local_verified_reports"],
+        "unique_topics": len(r_st1.json()["unique_topics"]),
+        "public_baseline_count": pub_topics["baseline_count"],
+    }
 
     print("\n=== ReDocS END-TO-END EVALUATION SUMMARY ===")
     print(json.dumps(results, indent=2, ensure_ascii=False))

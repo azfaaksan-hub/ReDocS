@@ -10,6 +10,7 @@ credentials.json
 client_secret*.json
 token.json
 profile.json
+usage_stats.json
 .env
 
 # OS & Editor temporary files
@@ -19,5 +20,10 @@ Thumbs.db
 *.pre_push_backup.docx
 *.bak
 
-# Test scratch outputs
+# Test scratch outputs & local .exe build artifacts (never commit binaries!)
 tests/_tmp/
+dist/
+build/
+*.exe
+*.spec
+engine/assets/*.ico

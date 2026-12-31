@@ -21,6 +21,7 @@ if [[ "${1:-}" == "--enable-google-docs" ]]; then
 fi
 
 echo "2. Initializing local user profile (~/.config/redocs/profile.json)..."
+echo "   [Privacy & MIT License] Anonymous topic sharing for ReDocS development metrics is strictly OPT-IN (default: OFF, 0 silent telemetry)."
 python3 "$SETUP_PY" init
 
 echo "3. Verifying environment & PDF engine..."

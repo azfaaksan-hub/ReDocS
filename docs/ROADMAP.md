@@ -4,7 +4,7 @@ This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from 
 
 ---
 
-## v1.0.0 — Foundation Release *(Current / Ready to Ship)*
+## v1.0.0 — Foundation Release *(Shipped)*
 
 - Self-contained cross-agent skill (`skills/redocs/SKILL.md` + `.claude-plugin/plugin.json`) compatible with Antigravity (`agy`), Claude Code, Codex CLI, Cursor, and Gemini CLI.
 - **6 Bilingual Specialist Roles (`EN` + `ID`)** with modular 8-part prompt anatomy (`skills/redocs/agents/`).
@@ -15,7 +15,7 @@ This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from 
 
 ---
 
-## v1.1.0 — Core Quality, Pre-Lab & Batch CLI Upgrades
+## v1.1.0 — Core Quality, Pre-Lab & Batch CLI Upgrades *(Shipped in v1.2.0)*
 
 > **Role Impact:** Zero new roles required — all 4 capabilities fit cleanly into the existing 6 core roles (Roles 1, 2, 4, and 5) to keep startup context lean.
 
@@ -33,7 +33,7 @@ This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from 
 
 ---
 
-## v1.2.0 — Companion ReDocS Engine App & Ecosystem Power-Ups
+## v1.2.0 — Companion ReDocS Engine App & Ecosystem Power-Ups *(Current Release — 12/12 Evals Passing)*
 
 > **Role Impact:** Adds **1 optional on-demand role** — **Role 7: Revision & Peer-Review Specialist** (*Spesialis Revisi & Peer-Review*), loaded only when revising graded/reviewed drafts (`0` token overhead for new reports).
 

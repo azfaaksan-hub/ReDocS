@@ -1,0 +1,56 @@
+name: Update Approved Community Verified Topics
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  sync-verified-topics:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'approved-showcase'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Query Approved Verified-Topic Showcase Issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue list --repo "${{ github.repository }}" --state all --label "verified-topic" --label "approved-showcase" --limit 500 --json number,title,createdAt > /tmp/approved_topics.json
+          python3 - << 'PY'
+          import json, re
+          from pathlib import Path
+
+          issues = json.loads(Path("/tmp/approved_topics.json").read_text(encoding="utf-8"))
+          target = Path("docs/verified_topics.json")
+          data = json.loads(target.read_text(encoding="utf-8"))
+
+          community = []
+          for iss in sorted(issues, key=lambda x: x["number"]):
+              raw_t = re.sub(r"^\[Verified Topic\]\s*", "", iss["title"]).strip()
+              community.append({
+                  "issue": iss["number"],
+                  "topic": raw_t[:120],
+                  "approved_at": iss["createdAt"][:10],
+              })
+
+          data["community_topics"] = community
+          data["community_count"] = len(community)
+          data["total_count"] = int(data.get("baseline_count", 15)) + len(community)
+          target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Updated total_count={data['total_count']} (community={len(community)})")
+          PY
+
+      - name: Commit Updated Verified Topics Ledger
+        run: |
+          if [[ -n "$(git status --porcelain docs/verified_topics.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/verified_topics.json
+            git commit -m "chore(showcase): update approved community verified topics count"
+            git push
+          fi

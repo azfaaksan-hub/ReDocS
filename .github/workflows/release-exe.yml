@@ -1,0 +1,63 @@
+name: Build ReDocS-Engine Windows Installer & Portable Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ReDocS & PyInstaller dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r setup/requirements.txt pyinstaller
+
+      - name: Ensure Inno Setup (ISCC) is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build --onedir Bundle, Inno Setup Installer & SHA256SUMS
+        run: python engine/build_exe.py --name ReDocS-Engine --mode onedir
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReDocS-Engine-Windows-x64-Release
+          path: |
+            dist/installer/ReDocS-Engine-Setup-Windows-x64.exe
+            dist/ReDocS-Engine-Portable-Windows-x64.zip
+            dist/SHA256SUMS.txt
+
+      - name: Publish to GitHub Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/installer/ReDocS-Engine-Setup-Windows-x64.exe
+            dist/ReDocS-Engine-Portable-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
+          body: |
+            ## ReDocS Engine Windows Release (`--onedir` + Inno Setup)
+
+            - **`ReDocS-Engine-Setup-Windows-x64.exe`** — Per-user Windows Installer (no admin/UAC required, faster launch, lower antivirus false-positives than single-file extractors).
+            - **`ReDocS-Engine-Portable-Windows-x64.zip`** — Portable folder build (unzip & run `ReDocS-Engine.exe`).
+            - **`SHA256SUMS.txt`** — Cryptographic checksums generated directly by GitHub Actions.
+
+            > **Windows SmartScreen Notice:** Because this is a community open-source MIT release without a paid commercial code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"* once on first install. You can verify `SHA256SUMS.txt` and click **More info → Run anyway**, or run directly from source (`setup\setup.ps1` + `launch_engine.bat`) with zero SmartScreen prompts.

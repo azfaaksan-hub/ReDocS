@@ -1,0 +1,14 @@
+{
+  "policy": "100% opt-in anonymous topic showcase for ReDocS development metrics under MIT License (zero silent telemetry, zero personal data).",
+  "baseline_count": 15,
+  "community_count": 0,
+  "total_count": 15,
+  "baseline_categories": [
+    "Nuclear Electronics & Instrumentation",
+    "IoT, MQTT, SCADA & Control Systems",
+    "RF Power Transfer & Radiation Protection",
+    "Collaborative Google Docs Group Project Chapters",
+    "Scientific Papers (KTI) & Community Service Reports"
+  ],
+  "community_topics": []
+}
