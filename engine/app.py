@@ -1,10 +1,12 @@
 """FastAPI application factory for Companion ReDocS Engine App (v1.2.0)."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
 import sys
+import threading
 import zipfile
 from pathlib import Path
 
@@ -18,8 +20,8 @@ SCRIPTS_DIR = redocs_scripts_dir()
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import json
 import redocs_citations as citations
+import redocs_evidence as evidence
 import redocs_hygiene as hygiene
 import redocs_qa as qa
 import redocs_setup as setup_mod
@@ -36,58 +38,72 @@ from engine.schemas import (
     VerifyJobRequest,
 )
 
+_TK_DIALOG_LOCK = threading.Lock()
+
 
 def _open_native_dialog(mode: str, initial_dir: str | None = None) -> dict:
-    """Open OS native file/folder dialog via stdlib tkinter with graceful headless error handling."""
-    try:
-        import tkinter as tk
-        from tkinter import filedialog
-
-        root = tk.Tk()
-        root.withdraw()
+    """Thread-safe OS native file/folder dialog via stdlib tkinter with graceful headless handling."""
+    with _TK_DIALOG_LOCK:
+        root = None
         try:
-            root.attributes("-topmost", True)
-        except Exception:
-            pass
+            import tkinter as tk
+            from tkinter import filedialog
 
-        init_d = str(Path(initial_dir).expanduser()) if initial_dir and Path(initial_dir).expanduser().exists() else None
-        selected: str | None = None
-        files_list: list[str] = []
+            root = tk.Tk()
+            root.withdraw()
+            try:
+                root.attributes("-topmost", True)
+            except Exception:
+                pass
 
-        if mode in ("folder", "output_dir"):
-            title = "Pilih Folder Tujuan Output" if mode == "output_dir" else "Pilih Folder Bukti Praktikum"
-            res = filedialog.askdirectory(initialdir=init_d, title=title)
-            selected = str(Path(res)) if res else None
-        elif mode == "zip":
-            res = filedialog.askopenfilename(
-                initialdir=init_d,
-                title="Pilih Arsip ZIP Praktikum",
-                filetypes=[("ZIP Archives", "*.zip"), ("All Supported Files", "*.*")],
+            init_d = (
+                str(Path(initial_dir).expanduser())
+                if initial_dir and Path(initial_dir).expanduser().exists()
+                else None
             )
-            selected = str(Path(res)) if res else None
-        elif mode == "files":
-            res_tuple = filedialog.askopenfilenames(
-                initialdir=init_d,
-                title="Pilih Berkas Praktikum (ZIP / Foto / CSV / Modul PDF / Template DOCX)",
-                filetypes=[
-                    ("Lab Evidence & Docs", "*.zip *.png *.jpg *.jpeg *.webp *.csv *.tsv *.xlsx *.pdf *.docx *.md *.mp4"),
-                    ("All Files", "*.*"),
-                ],
-            )
-            files_list = [str(Path(p)) for p in res_tuple] if res_tuple else []
-            if len(files_list) == 1:
-                selected = files_list[0]
-            elif len(files_list) > 1:
-                selected = str(Path(files_list[0]).parent)
-        root.destroy()
-        return {
-            "status": "ok" if (selected or files_list) else "cancelled",
-            "mode": mode,
-            "selected": selected,
-            "files": files_list,
-        }
-    except Exception as exc:
-        raise RuntimeError(f"Native OS file dialog unavailable in headless session: {exc}") from exc
+            selected: str | None = None
+            files_list: list[str] = []
+
+            if mode in ("folder", "output_dir"):
+                title = "Pilih Folder Tujuan Output" if mode == "output_dir" else "Pilih Folder Bukti Praktikum"
+                res = filedialog.askdirectory(initialdir=init_d, title=title)
+                selected = str(Path(res)) if res else None
+            elif mode == "zip":
+                res = filedialog.askopenfilename(
+                    initialdir=init_d,
+                    title="Pilih Arsip ZIP Praktikum",
+                    filetypes=[("ZIP Archives", "*.zip"), ("All Supported Files", "*.*")],
+                )
+                selected = str(Path(res)) if res else None
+            elif mode == "files":
+                res_tuple = filedialog.askopenfilenames(
+                    initialdir=init_d,
+                    title="Pilih Berkas Praktikum (ZIP / Foto / CSV / Modul PDF / Template DOCX)",
+                    filetypes=[
+                        ("Lab Evidence & Docs", "*.zip *.png *.jpg *.jpeg *.webp *.csv *.tsv *.xlsx *.pdf *.docx *.md *.mp4"),
+                        ("All Files", "*.*"),
+                    ],
+                )
+                files_list = [str(Path(p)) for p in res_tuple] if res_tuple else []
+                if len(files_list) == 1:
+                    selected = files_list[0]
+                elif len(files_list) > 1:
+                    selected = str(Path(files_list[0]).parent)
+
+            return {
+                "status": "ok" if (selected or files_list) else "cancelled",
+                "mode": mode,
+                "selected": selected,
+                "files": files_list,
+            }
+        except Exception as exc:
+            raise RuntimeError(f"Native OS file dialog unavailable in headless session: {exc}") from exc
+        finally:
+            if root is not None:
+                try:
+                    root.destroy()
+                except Exception:
+                    pass
 
 
 def create_app(
@@ -125,11 +141,24 @@ def create_app(
     @app.get("/api/health")
     def health() -> dict:
         env = setup_mod.detect_environment(profile_path)
+        prof = setup_mod.load_profile(profile_path)
+        pref_pdf = env["pdf_engine"]["preferred"]
+        sample_dir = get_resource_root() / "examples" / "sample-rc-circuit" / "data"
+        has_sample = sample_dir.is_dir()
         return {
             "status": "ok",
+            "app": "redocs-engine",
             "version": "1.2.0",
-            "pdf_engine": env["pdf_engine"]["preferred"],
+            "pdf_engine": pref_pdf,
             "packages": env["packages"],
+            "onboarding_completed": bool(prof.get("onboarding_completed", False)),
+            "prerequisites": {
+                "pdf_engine": pref_pdf,
+                "has_pdf_engine": bool(pref_pdf),
+                "has_ffmpeg": bool(env.get("ffmpeg")),
+                "sample_exists": has_sample,
+                "sample_path": "examples/sample-rc-circuit/data" if has_sample else None,
+            },
         }
 
     @app.get("/api/profile")
@@ -150,6 +179,7 @@ def create_app(
             fallback_template=payload.fallback_template,
             citation_rule=payload.citation_rule,
             share_verified_topics=payload.share_verified_topics,
+            onboarding_completed=payload.onboarding_completed,
             author_name=payload.author_name,
             author_id=payload.author_id,
             institution=payload.institution,
@@ -205,8 +235,8 @@ def create_app(
     def api_scan_jobs(req: ScanBatchRequest) -> dict:
         try:
             return scan_batch_jobs(req.jobs, ws_dir)
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except (FileNotFoundError, zipfile.BadZipFile, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid archive or path: {exc}") from exc
 
     @app.post("/api/jobs/upload-zip")
     async def api_upload_zip(
@@ -219,7 +249,11 @@ def create_app(
         safe_name = Path(archive.filename or f"{job_id}.zip").name
         dst = uploads_dir / f"{job_id}_{safe_name}"
         dst.write_bytes(await archive.read())
-        return scan_batch_jobs([ScanJobInput(job_id=job_id, title=title, source_path=str(dst))], ws_dir)
+        try:
+            return scan_batch_jobs([ScanJobInput(job_id=job_id, title=title, source_path=str(dst))], ws_dir)
+        except (zipfile.BadZipFile, ValueError, FileNotFoundError) as exc:
+            dst.unlink(missing_ok=True)
+            raise HTTPException(status_code=400, detail=f"Invalid or corrupted ZIP archive: {exc}") from exc
 
     @app.post("/api/jobs/upload-files")
     async def api_upload_files(
@@ -234,23 +268,25 @@ def create_app(
             shutil.rmtree(stage_dir)
         stage_dir.mkdir(parents=True, exist_ok=True)
 
-        for up in files:
-            safe_name = Path(up.filename or "evidence.bin").name
-            raw = await up.read()
-            dst = stage_dir / safe_name
-            dst.write_bytes(raw)
-            if dst.suffix.lower() == ".zip":
-                with zipfile.ZipFile(dst) as zf:
-                    zf.extractall(stage_dir / dst.stem)
-                dst.unlink()
-
-        return scan_batch_jobs([ScanJobInput(job_id=job_id, title=title, source_path=str(stage_dir))], ws_dir)
+        try:
+            for up in files:
+                safe_name = Path(up.filename or "evidence.bin").name
+                raw = await up.read()
+                dst = stage_dir / safe_name
+                dst.write_bytes(raw)
+                if dst.suffix.lower() == ".zip":
+                    evidence.safe_extract_zip(dst, stage_dir / dst.stem)
+                    dst.unlink()
+            return scan_batch_jobs([ScanJobInput(job_id=job_id, title=title, source_path=str(stage_dir))], ws_dir)
+        except (zipfile.BadZipFile, ValueError, FileNotFoundError) as exc:
+            shutil.rmtree(stage_dir, ignore_errors=True)
+            raise HTTPException(status_code=400, detail=f"Invalid or unsafe archive uploaded: {exc}") from exc
 
     @app.post("/api/jobs/compile-prompt")
     def api_compile_prompt(req: CompilePromptRequest) -> dict:
         try:
             return compile_master_prompt(req, ws_dir)
-        except (ValueError, FileNotFoundError) as exc:
+        except (ValueError, FileNotFoundError, zipfile.BadZipFile) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/bundles/{bundle_name}")

@@ -1,8 +1,10 @@
-"""Launcher for ReDocS Engine App — starts local FastAPI server and opens Desktop App Window (--app)."""
+"""Launcher for ReDocS Engine App — smart single-instance & port-fallback desktop launcher (--app)."""
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -40,6 +42,31 @@ def _find_chromium_binary() -> str | None:
     return next((c for c in candidates if c and Path(c).exists()), None)
 
 
+def is_redocs_already_running(host: str, port: int) -> bool:
+    """Return True if an existing ReDocS Engine instance is already responding on host:port."""
+    try:
+        with urllib.request.urlopen(f"http://{host}:{port}/api/health", timeout=0.6) as resp:
+            if resp.status == 200:
+                payload = json.loads(resp.read().decode("utf-8"))
+                return payload.get("status") == "ok" and ("pdf_engine" in payload)
+    except Exception:
+        return False
+    return False
+
+
+def find_available_port(host: str = "127.0.0.1", start_port: int = 8765, max_tries: int = 21) -> int:
+    """Find the first free TCP port in [start_port, start_port + max_tries)."""
+    for port in range(start_port, start_port + max_tries):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind((host, port))
+                return port
+            except OSError:
+                continue
+    raise RuntimeError(f"No free local TCP port found between {start_port} and {start_port + max_tries - 1}.")
+
+
 def launch_app_window(url: str) -> None:
     """Wait briefly for local server readiness, then open borderless --app window (or default browser tab)."""
     for _ in range(35):
@@ -71,7 +98,17 @@ def main() -> None:
     parser.add_argument("--no-browser", action="store_true", help="Run API/UI server without opening a window")
     args = parser.parse_args()
 
-    url = f"http://{args.host}:{args.port}"
+    # Single-instance guard: if ReDocS Engine is already running on the requested port, just open the window cleanly
+    if is_redocs_already_running(args.host, args.port):
+        url = f"http://{args.host}:{args.port}"
+        if sys.stdout is not None:
+            print(f"ReDocS Engine already running at {url} — focusing window.")
+        if not args.no_browser:
+            launch_app_window(url)
+        sys.exit(0)
+
+    port = find_available_port(args.host, start_port=args.port, max_tries=21)
+    url = f"http://{args.host}:{port}"
     if sys.stdout is not None:
         print(f"=== ReDocS Engine App v1.2.0 -> {url} ===")
         print("REMINDER: Keep your active AI/CLI or Web AI session open to receive the compiled Master Prompt.")
@@ -83,7 +120,7 @@ def main() -> None:
     uvicorn.run(
         create_app(),
         host=args.host,
-        port=args.port,
+        port=port,
         log_level="warning",
         log_config=None if sys.stdout is None else uvicorn.config.LOGGING_CONFIG,
     )

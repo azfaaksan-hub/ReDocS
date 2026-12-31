@@ -22,6 +22,7 @@ DEFAULT_PROFILE = {
     "citation_rule": "bibliography-only",
     "caption_style": "bold-prefix-only",
     "share_verified_topics": False,
+    "onboarding_completed": False,
     "author_name": "",
     "author_id": "",
     "institution": "",
@@ -61,6 +62,7 @@ def load_profile(profile_path: Path | None = None) -> dict:
         profile.update(loaded)
     profile["default_outputs"] = normalize_outputs(profile.get("default_outputs"))
     profile["share_verified_topics"] = bool(profile.get("share_verified_topics", False))
+    profile["onboarding_completed"] = bool(profile.get("onboarding_completed", False))
     if profile.get("workflow_mode") not in VALID_WORKFLOW_MODES:
         profile["workflow_mode"] = "skill-only"
     return profile
@@ -76,6 +78,7 @@ def configure_profile(
     citation_rule: str | None = None,
     caption_style: str | None = None,
     share_verified_topics: bool | str | None = None,
+    onboarding_completed: bool | str | None = None,
     author_name: str | None = None,
     author_id: str | None = None,
     institution: str | None = None,
@@ -103,6 +106,9 @@ def configure_profile(
     parsed_share = _parse_bool(share_verified_topics)
     if parsed_share is not None:
         profile["share_verified_topics"] = parsed_share
+    parsed_onboard = _parse_bool(onboarding_completed)
+    if parsed_onboard is not None:
+        profile["onboarding_completed"] = parsed_onboard
     if author_name is not None:
         profile["author_name"] = author_name
     if author_id is not None:

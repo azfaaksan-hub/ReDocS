@@ -22,18 +22,31 @@
     },
   };
 
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   const state = {
     uiLang: "id",
+    currentStep: 1,
+    visitedSteps: new Set([1]),
     targetHost: "cli",
     compiledPrompt: "",
     webBundleUrl: null,
+    samplePath: null,
+    hasPdfEngine: true,
     jobs: [
       {
         job_id: "job-01",
         title: "Laporan Praktikum 01",
         mode: "full",
         template: "academic-standard",
-        source_path: "examples/sample-rc-circuit/data",
+        source_path: "",
         output_dir: "",
         target_chapter: "",
         objective: "",
@@ -45,10 +58,72 @@
   };
 
   const el = (id) => document.getElementById(id);
+  let toastTimer = null;
+
+  function showToast(msg, isOk = false) {
+    const banner = el("toastBanner");
+    if (!banner) return;
+    banner.textContent = msg;
+    banner.classList.toggle("ok", Boolean(isOk));
+    banner.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => banner.classList.add("hidden"), 5500);
+  }
+
+  async function safeFetchJson(url, options = {}) {
+    try {
+      const res = await fetch(url, options);
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_) {}
+      if (!res.ok) {
+        const detail = data.detail || `HTTP ${res.status}`;
+        showToast(`Perhatian: ${detail}`, false);
+        return { ok: false, status: res.status, data };
+      }
+      return { ok: true, status: res.status, data };
+    } catch (err) {
+      showToast("Koneksi ke server lokal ReDocS Engine terputus. Pastikan aplikasi masih berjalan.", false);
+      return { ok: false, status: 0, data: { detail: String(err) } };
+    }
+  }
 
   function setChamberArmed(num, armed) {
     const node = document.querySelector(`.chamber-slot[data-chamber="${num}"]`);
     if (node) node.classList.toggle("armed", Boolean(armed));
+  }
+
+  function goToStep(stepNum) {
+    const target = Math.min(5, Math.max(1, Number(stepNum) || 1));
+    state.currentStep = target;
+    state.visitedSteps.add(target);
+
+    document.querySelectorAll(".wizard-step").forEach((sec) => {
+      const s = Number(sec.dataset.step);
+      const active = s === target;
+      sec.classList.toggle("hidden", !active);
+      sec.classList.toggle("active-step", active);
+    });
+
+    document.querySelectorAll(".stepper-btn").forEach((btn) => {
+      const s = Number(btn.dataset.gotoStep);
+      btn.classList.toggle("active", s === target);
+      btn.classList.toggle("completed", state.visitedSteps.has(s) && s !== target);
+    });
+
+    document.querySelectorAll(".chamber-slot").forEach((slot) => {
+      const ch = Number(slot.dataset.chamber);
+      slot.classList.toggle("current", ch === target);
+    });
+
+    const wheel = el("reloadChamberImg");
+    if (wheel) {
+      wheel.style.transform = `rotate(${(target - 1) * 60}deg)`;
+    }
+
+    if (target === 2) renderJobs();
+    if (target === 3) renderClarifications();
   }
 
   function syncQaSuggestedPaths() {
@@ -91,33 +166,25 @@
     fd.append("job_id", state.jobs[idx].job_id);
     fd.append("title", state.jobs[idx].title);
     Array.from(fileList).forEach((f) => fd.append("files", f));
-    el("compileStatusMsg").textContent = `Mengunggah & memindai ${fileList.length} berkas untuk ${state.jobs[idx].job_id}...`;
-    const res = await fetch("/api/jobs/upload-files", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) {
-      el("compileStatusMsg").textContent = `Gagal unggah: ${data.detail || "Periksa berkas"}`;
-      return;
-    }
+    showToast(`Mengunggah & memindai ${fileList.length} berkas...`, true);
+    const { ok, data } = await safeFetchJson("/api/jobs/upload-files", { method: "POST", body: fd });
+    if (!ok) return;
     state.jobs[idx].scanResult = data.jobs[0];
     state.jobs[idx].source_path = data.jobs[0].scanned_dir;
     setChamberArmed(2, true);
     setChamberArmed(3, true);
     renderJobs();
-    el("compileStatusMsg").textContent = `Berhasil memindai ${fileList.length} berkas ke ${state.jobs[idx].job_id}.`;
+    showToast(`Berhasil memindai ${fileList.length} berkas ke ${state.jobs[idx].job_id}.`, true);
   }
 
   async function triggerNativePicker(idx, mode) {
     const cur = mode === "output_dir" ? state.jobs[idx].output_dir : state.jobs[idx].source_path;
-    const res = await fetch("/api/system/pick-path", {
+    const { ok, data } = await safeFetchJson("/api/system/pick-path", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode, initial_dir: cur || null }),
     });
-    const data = await res.json();
-    if (!res.ok) {
-      el("compileStatusMsg").textContent = `Dialog OS tidak tersedia: ${data.detail || "Ketik path atau tarik berkas"}`;
-      return;
-    }
+    if (!ok) return;
     if (data.status === "ok" && data.selected) {
       if (mode === "output_dir") {
         state.jobs[idx].output_dir = data.selected;
@@ -132,18 +199,14 @@
   async function triggerOpenFolder(idx) {
     const target = state.jobs[idx].output_dir || state.jobs[idx].source_path;
     if (!target) {
-      el("compileStatusMsg").textContent = "Pilih atau isi Folder Tujuan Output terlebih dahulu.";
+      showToast("Pilih atau isi Folder Tujuan Output terlebih dahulu.", false);
       return;
     }
-    const res = await fetch("/api/system/open-folder", {
+    await safeFetchJson("/api/system/open-folder", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path: target }),
     });
-    if (!res.ok) {
-      const err = await res.json();
-      el("compileStatusMsg").textContent = `Gagal buka folder: ${err.detail || target}`;
-    }
   }
 
   function renderJobs() {
@@ -156,25 +219,24 @@
       const missing = scan ? scan.missing_recommended || [] : [];
       const pillsHtml = scan
         ? `<div class="scan-pills">
-            <span class="stat-pill">Used: ${scan.counts.used_items}</span>
-            <span class="stat-pill">Foto: ${scan.counts.images}</span>
-            <span class="stat-pill">Data/CSV: ${scan.counts.data_files}</span>
-            <span class="stat-pill">Dokumen: ${scan.counts.documents}</span>
-            <span class="stat-pill">Duplikat Dibuang: ${scan.counts.duplicates}</span>
-            ${missing.map((m) => `<span class="stat-pill warn">Missing: ${m}</span>`).join("")}
+            <span class="stat-pill">Used: ${Number(scan.counts.used_items) || 0}</span>
+            <span class="stat-pill">Foto: ${Number(scan.counts.images) || 0}</span>
+            <span class="stat-pill">Data/CSV: ${Number(scan.counts.data_files) || 0}</span>
+            <span class="stat-pill">Dokumen: ${Number(scan.counts.documents) || 0}</span>
+            <span class="stat-pill">Duplikat Dibuang: ${Number(scan.counts.duplicates) || 0}</span>
+            ${missing.map((m) => `<span class="stat-pill warn">Perlu Cek di Step 3: ${escapeHtml(m)}</span>`).join("")}
           </div>`
         : "";
 
-      const openAttr = missing.length > 0 ? "open" : "";
       card.innerHTML = `
         <div class="job-card-head">
-          <span class="job-badge">[${job.job_id.toUpperCase()}] SLOT LAPORAN #${idx + 1}</span>
+          <span class="job-badge">[${escapeHtml(job.job_id.toUpperCase())}] SLOT LAPORAN #${idx + 1}</span>
           ${state.jobs.length > 1 ? `<button type="button" class="chip-btn" data-remove="${idx}">Hapus</button>` : ""}
         </div>
         <div class="job-grid">
           <div>
             <label class="field-label">Judul Praktikum / KTI</label>
-            <input type="text" class="studio-input" data-idx="${idx}" data-field="title" value="${job.title}" />
+            <input type="text" class="studio-input" data-idx="${idx}" data-field="title" value="${escapeHtml(job.title)}" />
           </div>
           <div>
             <label class="field-label">Mode Dokumen</label>
@@ -193,16 +255,12 @@
               <option value="prelab-worksheet" ${job.template === "prelab-worksheet" ? "selected" : ""}>Pre-Lab Worksheet (Tabel Kosong)</option>
             </select>
           </div>
-          <div>
-            <label class="field-label">Google Docs Scope-Lock (Opsional)</label>
-            <input type="text" class="studio-input" data-idx="${idx}" data-field="target_chapter" value="${job.target_chapter}" placeholder="mis. BAB 5 (kosongkan jika bukan GDocs)" />
-          </div>
         </div>
 
         <div class="job-grid" style="margin-top:0.85rem;">
           <div>
             <label class="field-label">Sumber Bukti (Folder / File .ZIP Dituju)</label>
-            <input type="text" class="studio-input" data-idx="${idx}" data-field="source_path" value="${job.source_path}" placeholder="Pilih folder / arsip .zip praktikum..." />
+            <input type="text" class="studio-input" data-idx="${idx}" data-field="source_path" value="${escapeHtml(job.source_path)}" placeholder="Klik Pilih Folder / Pilih ZIP atau tarik berkas ke bawah..." />
             <div class="picker-row">
               <button type="button" class="mini-btn" data-pick-idx="${idx}" data-pick-mode="folder">Pilih Folder...</button>
               <button type="button" class="mini-btn" data-pick-idx="${idx}" data-pick-mode="zip">Pilih ZIP / File...</button>
@@ -210,7 +268,7 @@
           </div>
           <div>
             <label class="field-label">Folder Tujuan Output (Tempat Simpan Hasil)</label>
-            <input type="text" class="studio-input" data-idx="${idx}" data-field="output_dir" value="${job.output_dir}" placeholder="Opsional: pilih folder simpan hasil laporan..." />
+            <input type="text" class="studio-input" data-idx="${idx}" data-field="output_dir" value="${escapeHtml(job.output_dir)}" placeholder="Opsional: pilih folder simpan hasil laporan..." />
             <div class="picker-row">
               <button type="button" class="mini-btn" data-pick-idx="${idx}" data-pick-mode="output_dir">Pilih Tujuan...</button>
               <button type="button" class="mini-btn" data-open-idx="${idx}">Buka Folder</button>
@@ -225,25 +283,7 @@
             <label for="multiFileInp_${idx}" class="mini-btn" style="display:inline-flex; align-items:center;">Unggah Multi-Berkas / ZIP</label>
           </div>
         </div>
-
         ${pillsHtml}
-        <details class="clarify-drawer" ${openAttr}>
-          <summary>Laci Klarifikasi Cerdas (Isi bila tidak ada modul praktikum / aturan khusus)</summary>
-          <div class="job-grid" style="margin-top:0.75rem;">
-            <div>
-              <label class="field-label">Tujuan Percobaan</label>
-              <input type="text" class="studio-input" data-idx="${idx}" data-field="objective" value="${job.objective}" placeholder="mis. Menentukan konstanta waktu RC" />
-            </div>
-            <div>
-              <label class="field-label">Variabel Bebas &amp; Terikat</label>
-              <input type="text" class="studio-input" data-idx="${idx}" data-field="variables" value="${job.variables}" placeholder="mis. Waktu t (s) vs Tegangan Vc (V)" />
-            </div>
-            <div>
-              <label class="field-label">Rumus / Tolok Ukur Teori</label>
-              <input type="text" class="studio-input" data-idx="${idx}" data-field="formula" value="${job.formula}" placeholder="mis. Vc(t) = Vs(1 - e^(-t/RC))" />
-            </div>
-          </div>
-        </details>
       `;
       container.appendChild(card);
     });
@@ -253,26 +293,20 @@
         const i = Number(e.target.dataset.idx);
         const f = e.target.dataset.field;
         state.jobs[i][f] = e.target.value;
-        if (f === "target_chapter") {
-          setChamberArmed(6, state.jobs.some((j) => j.target_chapter.trim().length > 0));
-        }
-        if (f === "output_dir") {
-          syncQaSuggestedPaths();
-        }
+        if (f === "output_dir") syncQaSuggestedPaths();
       });
     });
 
     container.querySelectorAll("[data-remove]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.jobs.splice(Number(btn.dataset.remove), 1);
+        el("batchCountSummary").textContent = `Aktif: ${state.jobs.length} slot laporan terisolasi.`;
         renderJobs();
       });
     });
 
     container.querySelectorAll("[data-pick-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        triggerNativePicker(Number(btn.dataset.pickIdx), btn.dataset.pickMode);
-      });
+      btn.addEventListener("click", () => triggerNativePicker(Number(btn.dataset.pickIdx), btn.dataset.pickMode));
     });
 
     container.querySelectorAll("[data-open-idx]").forEach((btn) => {
@@ -280,9 +314,7 @@
     });
 
     container.querySelectorAll("[data-multi-idx]").forEach((fInp) => {
-      fInp.addEventListener("change", (e) => {
-        uploadJobFiles(Number(e.target.dataset.multiIdx), e.target.files);
-      });
+      fInp.addEventListener("change", (e) => uploadJobFiles(Number(e.target.dataset.multiIdx), e.target.files));
     });
 
     container.querySelectorAll("[data-drop-idx]").forEach((zone) => {
@@ -302,29 +334,84 @@
     });
   }
 
+  function renderClarifications() {
+    const container = el("clarificationsContainer");
+    container.innerHTML = "";
+    state.jobs.forEach((job, idx) => {
+      const scan = job.scanResult;
+      const missing = scan ? scan.missing_recommended || [] : [];
+      const card = document.createElement("div");
+      card.className = "job-card";
+      const statusHint = missing.includes("lab_module")
+        ? `<span class="stat-pill warn">Modul praktikum belum terdeteksi — disarankan isi panduan singkat di bawah</span>`
+        : `<span class="stat-pill">Opsional (isi hanya jika ada instruksi khusus dosen)</span>`;
+
+      card.innerHTML = `
+        <div class="job-card-head">
+          <span class="job-badge">[${escapeHtml(job.job_id.toUpperCase())}] ${escapeHtml(job.title)}</span>
+          ${statusHint}
+        </div>
+        <div class="job-grid">
+          <div>
+            <label class="field-label">Tujuan Percobaan</label>
+            <input type="text" class="studio-input" data-cidx="${idx}" data-cfield="objective" value="${escapeHtml(job.objective)}" placeholder="mis. Menentukan konstanta waktu RC" />
+          </div>
+          <div>
+            <label class="field-label">Variabel Bebas &amp; Terikat</label>
+            <input type="text" class="studio-input" data-cidx="${idx}" data-cfield="variables" value="${escapeHtml(job.variables)}" placeholder="mis. Waktu t (s) vs Tegangan Vc (V)" />
+          </div>
+          <div>
+            <label class="field-label">Rumus / Tolok Ukur Teori</label>
+            <input type="text" class="studio-input" data-cidx="${idx}" data-cfield="formula" value="${escapeHtml(job.formula)}" placeholder="mis. Vc(t) = Vs(1 - e^(-t/RC))" />
+          </div>
+          <div>
+            <label class="field-label">Google Docs Scope-Lock (Opsional)</label>
+            <input type="text" class="studio-input" data-cidx="${idx}" data-cfield="target_chapter" value="${escapeHtml(job.target_chapter)}" placeholder="mis. BAB 5 (agar bab teman tidak tersentuh)" />
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    container.querySelectorAll("[data-cfield]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const i = Number(e.target.dataset.cidx);
+        const f = e.target.dataset.cfield;
+        state.jobs[i][f] = e.target.value;
+        if (f === "target_chapter") {
+          setChamberArmed(6, state.jobs.some((j) => j.target_chapter.trim().length > 0));
+        }
+      });
+    });
+  }
+
   function getSelectedOutputs() {
     const vals = Array.from(document.querySelectorAll('input[name="outFmt"]:checked')).map((c) => c.value);
     return vals.length ? vals : ["docx"];
   }
 
   async function scanAllJobs() {
+    const emptySlot = state.jobs.findIndex((j) => !j.source_path || !j.source_path.trim());
+    if (emptySlot !== -1) {
+      showToast(
+        `Slot Laporan #${emptySlot + 1} belum memiliki path folder/ZIP. Klik 'Pilih Folder...', 'Pilih ZIP...', atau unggah berkas terlebih dahulu.`,
+        false
+      );
+      return;
+    }
     const payload = {
       jobs: state.jobs.map((j, i) => ({
         job_id: `job-0${i + 1}`,
         title: j.title,
-        source_path: j.source_path,
+        source_path: j.source_path.trim(),
       })),
     };
-    const res = await fetch("/api/jobs/scan", {
+    const { ok, data } = await safeFetchJson("/api/jobs/scan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
-    if (!res.ok) {
-      el("compileStatusMsg").textContent = `Gagal pindai: ${data.detail || "Periksa path folder/ZIP"}`;
-      return;
-    }
+    if (!ok) return;
     data.jobs.forEach((scanned, idx) => {
       if (state.jobs[idx]) {
         state.jobs[idx].job_id = scanned.job_id;
@@ -334,7 +421,7 @@
     setChamberArmed(2, true);
     setChamberArmed(3, true);
     renderJobs();
-    el("compileStatusMsg").textContent = `Berhasil memindai ${data.total_jobs} slot laporan (0 token LLM).`;
+    showToast(`Berhasil memindai ${data.total_jobs} slot laporan (0 token LLM).`, true);
   }
 
   async function reloadAndCompile() {
@@ -354,9 +441,9 @@
         title: j.title,
         mode: j.mode,
         template: j.template,
-        source_path: j.source_path || null,
-        output_dir: j.output_dir || null,
-        target_chapter: j.target_chapter || null,
+        source_path: j.source_path.trim() || null,
+        output_dir: j.output_dir.trim() || null,
+        target_chapter: j.target_chapter.trim() || null,
         clarifications: {
           objective: j.objective,
           variables: j.variables,
@@ -365,16 +452,13 @@
       })),
     };
 
-    const res = await fetch("/api/jobs/compile-prompt", {
+    const { ok, data } = await safeFetchJson("/api/jobs/compile-prompt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
-    if (!res.ok) {
-      el("compileStatusMsg").textContent = `Error: ${data.detail || "Gagal kompilasi"}`;
-      return;
-    }
+    if (!ok) return;
+
     state.compiledPrompt = data.master_prompt;
     state.webBundleUrl = data.web_bundle_url;
     el("compiledPromptOutput").value = data.master_prompt;
@@ -385,16 +469,14 @@
     setChamberArmed(4, true);
     syncQaSuggestedPaths();
     syncActionButtons();
+    showToast("One-Shot Master Prompt berhasil dikompilasi!", true);
   }
 
   async function refreshVerifiedStats() {
-    try {
-      const r = await fetch("/api/stats");
-      if (r.ok) {
-        const st = await r.json();
-        el("verifiedRunsBadge").textContent = `Verified Runs: ${st.public_verified_count}+ Public • ${st.local_verified_reports} Local`;
-      }
-    } catch (_) {}
+    const { ok, data } = await safeFetchJson("/api/stats");
+    if (ok) {
+      el("verifiedRunsBadge").textContent = `Verified Runs: ${data.public_verified_count}+ Public • ${data.local_verified_reports} Local`;
+    }
   }
 
   async function runVisualQa() {
@@ -406,20 +488,18 @@
       topic: el("qaTopicInput").value.trim() || null,
       outputs: getSelectedOutputs(),
     };
-    const res = await fetch("/api/jobs/verify", {
+    const { ok, data } = await safeFetchJson("/api/jobs/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
     const box = el("qaResultBox");
-    box.classList.remove("hidden");
     const shareBtn = el("btnShareShowcase");
-    if (!res.ok) {
-      box.textContent = `Error QA: ${data.detail || "Periksa path file"}`;
+    if (!ok) {
       shareBtn.classList.add("hidden");
       return;
     }
+    box.classList.remove("hidden");
     setChamberArmed(5, data.qa.passed);
     if (data.showcase_issue_url) {
       shareBtn.href = data.showcase_issue_url;
@@ -441,7 +521,7 @@
     );
     const grid = el("qaPreviewGrid");
     grid.innerHTML = (data.preview_urls || [])
-      .map((u) => `<img src="${u}?t=${Date.now()}" alt="Rendered Report Page Preview" loading="lazy" />`)
+      .map((u) => `<img src="${escapeHtml(u)}?t=${Date.now()}" alt="Rendered Report Page Preview" loading="lazy" />`)
       .join("");
   }
 
@@ -453,7 +533,7 @@
         title: `Laporan Praktikum 0${n}`,
         mode: "full",
         template: "academic-standard",
-        source_path: "examples/sample-rc-circuit/data",
+        source_path: state.samplePath || "",
         output_dir: "",
         target_chapter: "",
         objective: "",
@@ -463,13 +543,29 @@
       });
     }
     if (state.jobs.length > count) state.jobs.length = count;
+    el("batchCountSummary").textContent = `Aktif: ${state.jobs.length} slot laporan terisolasi.`;
     renderJobs();
+    showToast(`Antrean diatur ke ${state.jobs.length} slot laporan.`, true);
+  }
+
+  async function completeOnboarding(extraProfile = {}) {
+    try {
+      localStorage.setItem("redocs_onboarding_done", "1");
+    } catch (_) {}
+    await safeFetchJson("/api/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ onboarding_completed: true, workflow_mode: "engine-app", ...extraProfile }),
+    });
+    el("welcomeOverlay").classList.add("hidden");
+    goToStep(1);
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    renderJobs();
     updateAdaptiveWarnings();
+    goToStep(1);
 
+    // Language switch
     el("btnUiId").addEventListener("click", () => {
       state.uiLang = "id";
       el("btnUiId").classList.add("active");
@@ -483,6 +579,7 @@
       updateAdaptiveWarnings();
     });
 
+    // Host switch
     [el("hostCliBtn"), el("hostWebBtn")].forEach((btn) => {
       btn.addEventListener("click", () => {
         state.targetHost = btn.dataset.host;
@@ -492,30 +589,118 @@
       });
     });
 
+    // Clickable Stepper Bar + Prev/Next Buttons + 6-Chamber HUD Click/Keyboard Jump
+    document.querySelectorAll("[data-goto-step]").forEach((btn) => {
+      btn.addEventListener("click", () => goToStep(btn.dataset.gotoStep));
+    });
+    document.querySelectorAll("[data-next-step]").forEach((btn) => {
+      btn.addEventListener("click", () => goToStep(btn.dataset.nextStep));
+    });
+    document.querySelectorAll("[data-prev-step]").forEach((btn) => {
+      btn.addEventListener("click", () => goToStep(btn.dataset.prevStep));
+    });
+    document.querySelectorAll("[data-jump-step]").forEach((slot) => {
+      slot.addEventListener("click", () => goToStep(slot.dataset.jumpStep));
+      slot.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goToStep(slot.dataset.jumpStep);
+        }
+      });
+    });
+
+    // First-Run Welcome Screen Interactions
+    el("btnWelcomeNewUser").addEventListener("click", () => {
+      el("welcomeChoiceView").classList.add("hidden");
+      el("welcomeSetupView").classList.remove("hidden");
+    });
+    el("btnWelcomeBack").addEventListener("click", () => {
+      el("welcomeSetupView").classList.add("hidden");
+      el("welcomeChoiceView").classList.remove("hidden");
+    });
+    el("btnWelcomeExperienced").addEventListener("click", async () => {
+      await completeOnboarding();
+    });
+    el("btnWelcomeSaveStart").addEventListener("click", async () => {
+      const chosenLang = el("welcomeLangSelect").value;
+      const chosenHost = el("welcomeHostSelect").value;
+      const shareOpt = el("welcomeShareTopics").checked;
+      el("reportLangSelect").value = chosenLang;
+      state.targetHost = chosenHost;
+      el("hostCliBtn").classList.toggle("active", chosenHost === "cli");
+      el("hostWebBtn").classList.toggle("active", chosenHost === "web");
+      updateAdaptiveWarnings();
+      await completeOnboarding({ language: chosenLang, share_verified_topics: shareOpt });
+    });
+    el("btnReplayWelcome").addEventListener("click", () => {
+      el("welcomeSetupView").classList.add("hidden");
+      el("welcomeChoiceView").classList.remove("hidden");
+      el("welcomeOverlay").classList.remove("hidden");
+    });
+
+    // Core Controls
     el("btnPreset1").addEventListener("click", () => setBatchPreset(1));
     el("btnPreset3").addEventListener("click", () => setBatchPreset(3));
     el("btnAddJob").addEventListener("click", () => {
       if (state.jobs.length < 5) setBatchPreset(state.jobs.length + 1);
     });
+    el("btnLoadSampleData").addEventListener("click", () => {
+      if (!state.samplePath) return;
+      state.jobs.forEach((j) => {
+        if (!j.source_path) j.source_path = state.samplePath;
+      });
+      renderJobs();
+      showToast("Contoh dataset RC Circuit berhasil dimuat.", true);
+    });
     el("btnScanAll").addEventListener("click", scanAllJobs);
     el("btnReloadCompile").addEventListener("click", reloadAndCompile);
     el("confirmSessionOpen").addEventListener("change", syncActionButtons);
     el("btnCopyPrompt").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(state.compiledPrompt);
-      el("compileStatusMsg").textContent = "Master Prompt berhasil disalin ke clipboard!";
+      try {
+        await navigator.clipboard.writeText(state.compiledPrompt);
+        showToast("Master Prompt berhasil disalin ke clipboard!", true);
+      } catch (_) {
+        el("compiledPromptOutput").select();
+        showToast("Tekan Ctrl+C / Cmd+C pada kotak teks untuk menyalin.", false);
+      }
     });
     el("btnRunQa").addEventListener("click", runVisualQa);
 
-    try {
-      const r = await fetch("/api/health");
-      if (r.ok) {
-        const h = await r.json();
-        el("healthBadge").textContent = `Engine v${h.version}: ONLINE`;
-        el("pdfEngineBadge").textContent = `PDF: ${h.pdf_engine || "DOCX-only"}`;
+    // Probe Health, Prerequisites & First-Run Onboarding State
+    const { ok, data: h } = await safeFetchJson("/api/health");
+    if (ok) {
+      el("healthBadge").textContent = `Engine v${h.version}: ONLINE`;
+      const pre = h.prerequisites || {};
+      state.hasPdfEngine = Boolean(pre.has_pdf_engine);
+      state.samplePath = pre.sample_exists ? pre.sample_path : null;
+
+      if (state.samplePath) {
+        el("btnLoadSampleData").classList.remove("hidden");
       }
-    } catch (_) {
+
+      if (state.hasPdfEngine) {
+        el("pdfEngineBadge").textContent = `PDF: ${h.pdf_engine}`;
+      } else {
+        el("pdfEngineBadge").textContent = "PDF Engine: Belum Terpasang (Mode DOCX)";
+        const chkPdf = el("chkOutPdf");
+        if (chkPdf) chkPdf.checked = false;
+        const notice = el("prereqNoticeBox");
+        notice.textContent =
+          "Catatan Prasyarat: LibreOffice / WordCraft belum terdeteksi di perangkat ini. Format keluaran otomatis disesuaikan ke Word (.docx) agar bebas error — pasang LibreOffice gratis jika membutuhkan konversi PDF otomatis.";
+        notice.classList.remove("hidden");
+      }
+
+      let localDone = false;
+      try {
+        localDone = localStorage.getItem("redocs_onboarding_done") === "1";
+      } catch (_) {}
+      if (!h.onboarding_completed && !localDone) {
+        el("welcomeOverlay").classList.remove("hidden");
+      }
+    } else {
       el("healthBadge").textContent = "Engine: OFFLINE";
     }
+
     await refreshVerifiedStats();
   });
 })();

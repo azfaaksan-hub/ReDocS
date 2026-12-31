@@ -176,6 +176,9 @@ def test_cloudsync_scope_lock() -> dict:
 
 
 def main() -> None:
+    import shutil
+    if TMP_DIR.exists():
+        shutil.rmtree(TMP_DIR, ignore_errors=True)
     results = {}
 
     # 1. Intake & Environment
@@ -752,6 +755,79 @@ def main() -> None:
         "recorded_local_runs": r_st1.json()["local_verified_reports"],
         "unique_topics": len(r_st1.json()["unique_topics"]),
         "public_baseline_count": pub_topics["baseline_count"],
+    }
+
+    # 15. Interactive Single-Step Wizard, First-Run Onboarding, Zip-Slip/Corrupt-ZIP & Port Guard
+    import io
+    import zipfile
+    from engine import run_engine
+
+    wiz_profile = TMP_DIR / "wizard_profile.json"
+    p_wiz0 = setup_mod.load_profile(wiz_profile)
+    assert p_wiz0["onboarding_completed"] is False, "onboarding_completed must default to False"
+
+    client_wiz = TestClient(create_app(workspace_dir=TMP_DIR / "engine_ws_wiz", profile_path=wiz_profile))
+    h_wiz0 = client_wiz.get("/api/health").json()
+    assert h_wiz0["onboarding_completed"] is False
+    assert "prerequisites" in h_wiz0 and "has_pdf_engine" in h_wiz0["prerequisites"]
+    assert h_wiz0["prerequisites"]["sample_exists"] is True
+
+    r_done = client_wiz.post("/api/profile", json={"onboarding_completed": True, "language": "id"})
+    assert r_done.status_code == 200 and r_done.json()["profile"]["onboarding_completed"] is True
+    assert client_wiz.get("/api/health").json()["onboarding_completed"] is True
+
+    # Corrupt .zip upload must return HTTP 400 (never 500!)
+    r_bad_zip = client_wiz.post(
+        "/api/jobs/upload-files",
+        data={"job_id": "job-corrupt", "title": "Corrupt Archive"},
+        files=[("files", ("corrupt.zip", b"NOT_A_VALID_ZIP_HEADER", "application/zip"))],
+    )
+    assert r_bad_zip.status_code == 400, f"Expected 400 on corrupt zip, got {r_bad_zip.status_code}: {r_bad_zip.text}"
+
+    # Malicious Zip-Slip archive (../evil.txt) must be rejected cleanly
+    slip_buf = io.BytesIO()
+    with zipfile.ZipFile(slip_buf, "w") as zf_evil:
+        zf_evil.writestr("../evil_escape.txt", "blocked")
+    slip_zip_path = TMP_DIR / "evil_slip.zip"
+    slip_zip_path.write_bytes(slip_buf.getvalue())
+    slip_blocked = False
+    try:
+        evidence.safe_extract_zip(slip_zip_path, TMP_DIR / "slip_target")
+    except ValueError:
+        slip_blocked = True
+    assert slip_blocked, "safe_extract_zip failed to block '../evil_escape.txt' Zip-Slip attack!"
+
+    r_slip_http = client_wiz.post(
+        "/api/jobs/upload-files",
+        data={"job_id": "job-slip", "title": "Zip Slip Attempt"},
+        files=[("files", ("evil.zip", slip_buf.getvalue(), "application/zip"))],
+    )
+    assert r_slip_http.status_code == 400, f"Expected 400 on Zip-Slip upload, got {r_slip_http.status_code}"
+
+    # Smart port finder check
+    picked_port = run_engine.find_available_port("127.0.0.1", start_port=18765, max_tries=10)
+    assert 18765 <= picked_port < 18775
+
+    # UI Wizard & First-Run Welcome DOM contract
+    wiz_html = client_wiz.get("/").text
+    for required_dom in (
+        'id="welcomeOverlay"',
+        'id="wizardStepper"',
+        'data-step="1"',
+        'data-step="2"',
+        'data-step="3"',
+        'data-step="4"',
+        'data-step="5"',
+    ):
+        assert required_dom in wiz_html, f"Missing interactive wizard DOM contract: {required_dom}"
+
+    results["15_wizard_onboarding_and_resilience"] = {
+        "status": "PASS",
+        "first_run_gate": True,
+        "corrupt_zip_400": True,
+        "zip_slip_blocked": True,
+        "smart_port_probe": picked_port,
+        "wizard_steps_dom": 5,
     }
 
     print("\n=== ReDocS END-TO-END EVALUATION SUMMARY ===")

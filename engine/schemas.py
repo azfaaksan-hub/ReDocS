@@ -13,6 +13,7 @@ class ProfileUpdateRequest(BaseModel):
     fallback_template: str | None = None
     citation_rule: str | None = None
     share_verified_topics: bool | None = None
+    onboarding_completed: bool | None = None
     author_name: str | None = None
     author_id: str | None = None
     institution: str | None = None

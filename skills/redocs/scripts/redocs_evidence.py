@@ -29,6 +29,27 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def safe_extract_zip(zip_path: Path, dest_dir: Path) -> Path:
+    """Extract a ZIP archive safely while rejecting Zip-Slip traversal and reporting corrupt archives."""
+    dest_resolved = dest_dir.resolve()
+    dest_resolved.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        for info in zf.infolist():
+            norm_name = info.filename.replace("\\", "/")
+            if norm_name.startswith("/") or re.match(r"^[A-Za-z]:", norm_name):
+                raise ValueError(f"Unsafe absolute path in ZIP archive: {info.filename}")
+            target_p = (dest_resolved / norm_name).resolve()
+            if target_p != dest_resolved and not str(target_p).startswith(str(dest_resolved) + os_sep()):
+                raise ValueError(f"Unsafe path traversal (Zip-Slip) blocked in archive: {info.filename}")
+        zf.extractall(dest_resolved)
+    return dest_resolved
+
+
+def os_sep() -> str:
+    import os
+    return os.sep
+
+
 def scan_to_ledger(
     source: Path,
     out_dir: Path | None = None,
@@ -39,9 +60,7 @@ def scan_to_ledger(
     if source.is_file() and source.suffix.lower() == ".zip":
         if out_dir is None:
             out_dir = source.parent / f"{source.stem}_extracted"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(source) as zf:
-            zf.extractall(out_dir)
+        safe_extract_zip(source, out_dir)
         work_dir = out_dir
 
     images: list[dict] = []
