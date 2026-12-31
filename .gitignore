@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Private OAuth credentials & user profiles (NEVER commit!)
+credentials.json
+client_secret*.json
+token.json
+profile.json
+.env
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+~$*.docx
+*.pre_push_backup.docx
+*.bak
+
+# Test scratch outputs
+tests/_tmp/

@@ -1,0 +1,31 @@
+{
+  "name": "redocs",
+  "displayName": "ReportDocSkill (ReDocS)",
+  "version": "1.0.0",
+  "description": "End-to-end AI Agent Skill for building publication-grade practical lab reports (laprak), scientific papers (KTI), and collaborative Google Docs reports with zero-fabrication gates, 6 bilingual specialist roles, visual PDF QA, and prose hygiene.",
+  "author": {
+    "name": "Muhammad Azfa Al Aksan Munandar",
+    "github": "azfaaksan-hub"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/azfaaksan-hub/ReDocS",
+  "repository": "https://github.com/azfaaksan-hub/ReDocS",
+  "keywords": [
+    "agent-skills",
+    "lab-report",
+    "practical-report",
+    "laprak",
+    "kti",
+    "academic-writing",
+    "docx",
+    "pdf",
+    "google-docs",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "skills": [
+    "skills/redocs"
+  ]
+}

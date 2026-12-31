@@ -1,0 +1,40 @@
+# Verified Evaluation & Benchmark Report — ReportDocSkill (`ReDocS`)
+
+This document records **reproducible automated test results** on the bundled non-private synthetic dataset (`examples/sample-rc-circuit/`) alongside an **anonymized real-world validation summary** (zero personal names, student IDs, or private institutional materials).
+
+---
+
+## 1. Automated End-to-End Test Suite (`python tests/run_redocs_evals.py`)
+
+Executed on Windows 11 (`Python 3.10.11`, PDF Engine: `wordcraft_cli`):
+
+| Test Gate | Module Tested | Measured Result | Status |
+| :--- | :--- | :--- | :---: |
+| **1. Environment & Engine Probe** | `ReDocS Intake` (`redocs_setup.py`) | Python `3.10.11`, all 5 core packages present, PDF engine auto-detected | **PASS** |
+| **2. Evidence Manifest Scan** | `ReDocS Evidence` (`redocs_evidence.py`) | Indexed `rc_charging_data.csv` (9 measurement rows), `0` errors | **PASS** |
+| **3. Scientific Plot + DOCX/PDF Build** | `ReDocS DocForge` (`redocs_docforge.py`) | 300-DPI curve (`mean_error_pct = 0.76%`), generated `.docx` & `.pdf` | **PASS** |
+| **4. Layer A & Container Hygiene** | `ReDocS ProsePolish` (`redocs_hygiene.py`) | `8` DOCX scrub actions, PDF Info + XMP cleared, `2/2` invisible chars stripped | **PASS** |
+| **5. Visual & Convention QA** | `ReDocS VisualGuard` (`redocs_qa.py`) | `2` balanced pages, `2/2` bold-prefix captions, `0` in-text citations, `0` warnings | **PASS** |
+| **6. Google Docs Scope-Lock Guard** | `ReDocS CloudSync` (`redocs_gdocs.py`) | Positive: `0` collateral edits (`exit=0`); Negative collateral edit blocked (`exit=2`) | **PASS** |
+| **7. Built-In Generic Starter Templates** | `ReDocS DocForge` (`assets/templates/`) | All 3 starter `.docx` templates verified (`academic-standard`, `compact-engineering`, `kti-paper`), `0` invisible chars | **PASS** |
+| **8. CLI Parity & Repo Link Audit** | All `ReDocS` CLIs & Markdown docs | `6/6` CloudSync subcommands present (`fetch`, `verify-scope`, `auth-status`, `auth-login`, `live-inspect`, `live-push-docx`), `0` broken links | **PASS** |
+
+### Visual Proof of Generated Sample Output
+
+| Page 1 (Title, Intro, Styled Table 1) | Page 2 (300-DPI Figure 1, Analysis, Conclusion, References) |
+| :---: | :---: |
+| ![Sample Page 1](../examples/sample-rc-circuit/output/qa_renders/Sample_Lab_Report_RC_Circuit_p01.png) | ![Sample Page 2](../examples/sample-rc-circuit/output/qa_renders/Sample_Lab_Report_RC_Circuit_p02.png) |
+
+---
+
+## 2. Anonymized Real-World Validation Track Record
+
+Before packaging `ReDocS` as a public open-source skill, its underlying 6-role architecture and verification gates were field-tested across **15+ real academic & engineering deliverables** (kept strictly private and excluded from this repository):
+
+| Document Category | Count Tested | Verified Outcomes |
+| :--- | :---: | :--- |
+| **Nuclear Electronics & Instrumentation Lab Reports** | 6 reports (18–29 pages each) | 100% observed oscilloscope/MCA data, 0 blank pages, 0 in-text citations |
+| **IoT, MQTT, SCADA & Control Systems Reports** | 7 reports (11–20 pages each) | Multi-template adaptation (Times New Roman & Compact Verdana), video frames converted cleanly to photo evidence |
+| **RF & Radiation Protection Technical Reports** | 3 reports (21–38 pages each) | Native institutional template cloning & publication-grade matplotlib plots |
+| **Collaborative Google Docs Group Project Chapter** | 1 live shared doc (32 pages) | Surgical single-chapter edit (`0 collateral edits`), conflict guard prevented overwriting teammate edits, live OAuth push verified |
+| **Scientific Papers (KTI) & Field Activity Reports** | 2+ deliverables | Clean academic formatting, custom letterhead preservation, and visual QA |
