@@ -1,5 +1,7 @@
 <div align="center">
 
+![Banner ReportDocSkill (ReDocS)](./docs/images/readme-banner-redocs.png)
+
 # ReportDocSkill (`ReDocS`)
 
 **AI Agent Skill Terpadu untuk Laporan Praktikum (*Laprak*), Karya Tulis Ilmiah (*KTI*), & Google Docs Kolaboratif**
@@ -66,7 +68,9 @@ Dirancang dari pengalaman lapangan menyusun **15+ dokumen teknik & ilmiah nyata*
 
 ---
 
-## Instalasi & Pengaturan Awal Sekali Jalan (*One-Time Setup*)
+## Panduan Cepat — Tutorial Visual 4 Langkah
+
+![Cara Menggunakan ReDocS dalam 4 Langkah Mudah](./docs/images/tutorial-4-steps.png)
 
 ### Cara 1 — Pasang 1 Baris via Agent Skills CLI
 ```bash
@@ -102,6 +106,10 @@ python engine/build_exe.py
 ```
 
 > **Installer Windows Siap Pakai:** Unduh `ReDocS-Engine-Setup-Windows-x64.exe` (atau `ReDocS-Engine-Portable-Windows-x64.zip`) beserta `SHA256SUMS.txt` di **[GitHub Releases](https://github.com/azfaaksan-hub/ReDocS/releases)**. Karena rilis open-source MIT belum memakai sertifikat *code-signing* berbayar, Windows SmartScreen dapat menampilkan peringatan 1x (*More info → Run anyway*); verifikasi `SHA256SUMS.txt` atau jalankan langsung dari source di atas.
+
+### Pilih Mode AI Anda: CLI Agent Lokal vs Web AI Chat
+
+![Perbandingan Mode CLI Agent Lokal vs Web AI Chat](./docs/images/tutorial-cli-vs-web.png)
 
 Saat **setup pertama kali**, `ReDocS` akan:
 1. Memasang seluruh paket Python dari `setup/requirements.txt`.

@@ -1,5 +1,7 @@
 <div align="center">
 
+![ReportDocSkill (ReDocS) Banner](./docs/images/readme-banner-redocs.png)
+
 # ReportDocSkill (`ReDocS`)
 
 **End-to-End AI Agent Skill for Practical Lab Reports (*Laprak*), Scientific Papers (*KTI*), & Collaborative Google Docs**
@@ -64,7 +66,9 @@ Battle-tested across **15+ real engineering & scientific deliverables** (Nuclear
 
 ---
 
-## Quick Start (One-Time Setup)
+## Quick Start — Visual Tutorial (4 Simple Steps)
+
+![How to Use ReDocS in 4 Simple Steps](./docs/images/tutorial-4-steps.png)
 
 ### Option 1 — Install via Agent Skills CLI (`npx skills`)
 ```bash
@@ -100,6 +104,10 @@ python engine/build_exe.py
 ```
 
 > **Pre-Built Windows Installer:** Download `ReDocS-Engine-Setup-Windows-x64.exe` (or `ReDocS-Engine-Portable-Windows-x64.zip`) + `SHA256SUMS.txt` from **[GitHub Releases](https://github.com/azfaaksan-hub/ReDocS/releases)**. Because community MIT builds are unsigned, Windows SmartScreen may show a one-time notice (*More info → Run anyway*); alternatively run directly from source above.
+
+### Choose Your AI Mode: CLI Local Agent vs Web AI Chat
+
+![CLI Local Agent Mode vs Web AI Chat Mode](./docs/images/tutorial-cli-vs-web.png)
 
 During the **one-time setup**, `ReDocS` will:
 1. Install Python dependencies (`setup/requirements.txt`).
@@ -156,6 +164,7 @@ ReDocS/
 ├── LICENSE                           # MIT License
 ├── .claude-plugin/plugin.json        # Cross-agent plugin manifest
 ├── docs/
+│   ├── images/                       # Visual README banners & step-by-step tutorials
 │   ├── PRD.md / PRD.id.md            # Product Requirements Document (EN & ID)
 │   ├── ROADMAP.md                    # v1.0 -> v1.1 -> v1.2 (incl. ReDocS Engine App)
 │   ├── CARBON_HANDOFF_SPEC.md        # Engineering blueprint for v1.1/v1.2 build
