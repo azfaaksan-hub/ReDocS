@@ -17,7 +17,7 @@
 ### Windows (Pick Either Option)
 
 #### Option A — Official Graphical Installer (Easiest)
-1. Go to **[python.org/downloads](https://www.python.org/downloads/)** and click **Download Python 3.x** (Python 3.10, 3.11, or 3.12).
+1. Go to **[python.org/downloads](https://www.python.org/downloads/)** and click **Download Python 3.x** (supports **Python 3.10 through latest**: `3.10`, `3.11`, `3.12`, `3.13`, `3.14+`).
 2. Run the downloaded installer.
 3. **IMPORTANT:** On the first screen, **tick the checkbox `Add python.exe to PATH`** at the bottom!
 4. Click **Install Now** and wait for *Setup was successful*.
@@ -29,13 +29,13 @@
 
 #### Option B — 1-Line PowerShell Command (`winget`)
 ```powershell
-winget install -e --id Python.Python.3.12
+winget install -e --id Python.Python.3.13
 ```
-*(Restart PowerShell afterward and verify with `python --version`.)*
+*(Any Python `3.10` through latest is fully supported. Restart PowerShell afterward and verify with `python --version` or `py -3 --version`.)*
 
 ### macOS
 ```bash
-brew install python@3.12
+brew install python
 python3 --version
 ```
 *(Or download the official `.pkg` installer from [python.org/downloads/macos](https://www.python.org/downloads/macos/).)*

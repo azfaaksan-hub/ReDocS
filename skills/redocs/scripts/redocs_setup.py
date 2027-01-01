@@ -7,6 +7,11 @@ import shutil
 import sys
 from pathlib import Path
 
+if sys.version_info < (3, 10):
+    raise SystemExit(
+        f"Report Document Skill (ReDocS) requires Python 3.10+ (3.10 - latest), found {sys.version.split()[0]}."
+    )
+
 CONFIG_DIR = Path.home() / ".config" / "redocs"
 PROFILE_PATH = CONFIG_DIR / "profile.json"
 

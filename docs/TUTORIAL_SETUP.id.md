@@ -17,7 +17,7 @@
 ### Windows (Pilih Salah Satu)
 
 #### Cara A — Lewat Installer Resmi (Paling Mudah untuk Pemula)
-1. Buka **[python.org/downloads](https://www.python.org/downloads/)** lalu klik tombol kuning **Download Python 3.x** (versi 3.10, 3.11, atau 3.12).
+1. Buka **[python.org/downloads](https://www.python.org/downloads/)** lalu klik tombol kuning **Download Python 3.x** (mendukung **Python 3.10 hingga versi terbaru / latest**: `3.10`, `3.11`, `3.12`, `3.13`, `3.14+`).
 2. Buka file installer yang selesai diunduh.
 3. **PENTING:** Di bagian bawah layar pertama installer, **centang kotak `Add python.exe to PATH`**!
 4. Klik **Install Now** dan tunggu hingga muncul tulisan *Setup was successful*.
@@ -29,13 +29,13 @@
 
 #### Cara B — 1 Baris di PowerShell (`winget`)
 ```powershell
-winget install -e --id Python.Python.3.12
+winget install -e --id Python.Python.3.13
 ```
-*(Tutup lalu buka ulang jendela PowerShell setelah selesai, lalu cek `python --version`.)*
+*(Semua versi Python `3.10` hingga terbaru / latest didukung penuh. Tutup lalu buka ulang PowerShell setelah selesai, lalu cek `python --version` atau `py -3 --version`.)*
 
 ### macOS
 ```bash
-brew install python@3.12
+brew install python
 python3 --version
 ```
 *(Atau unduh installer `.pkg` langsung dari [python.org/downloads/macos](https://www.python.org/downloads/macos/).)*

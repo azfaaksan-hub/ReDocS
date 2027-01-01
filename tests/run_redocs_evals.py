@@ -690,6 +690,9 @@ def main() -> None:
         assert expected_tok in cmd_joined.replace("\\", "/"), f"Missing '{expected_tok}' in PyInstaller command: {cmd_joined}"
     workflow_yml = (REPO_ROOT / ".github" / "workflows" / "release-exe.yml").read_text(encoding="utf-8")
     assert "Smoke Test Frozen ReDocS-Engine.exe" in workflow_yml and "/api/health" in workflow_yml, "Missing CI .exe smoke test"
+    ci_yml = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    for py_ver in ('"3.10"', '"3.11"', '"3.12"', '"3.13"', '"3.14"'):
+        assert py_ver in ci_yml, f"Missing Python {py_ver} in CI matrix"
 
     results["13_picker_multifile_and_exe_builder"] = {
         "status": "PASS",

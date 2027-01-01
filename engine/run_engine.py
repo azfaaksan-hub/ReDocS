@@ -13,6 +13,11 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
+if sys.version_info < (3, 10):
+    raise SystemExit(
+        f"Report Document Skill (ReDocS) requires Python 3.10+ (3.10 - latest), found {sys.version.split()[0]}."
+    )
+
 import uvicorn
 
 # Support both `python engine/run_engine.py` and frozen PyInstaller `ReDocS-Engine.exe`
