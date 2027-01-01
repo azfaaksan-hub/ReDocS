@@ -16,7 +16,7 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PNG = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.png"
 DEFAULT_ICO = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.ico"
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.2.3"
 
 
 def convert_png_to_ico(png_path: Path = DEFAULT_PNG, ico_out: Path = DEFAULT_ICO) -> Path:
@@ -122,6 +122,7 @@ def prepare_exe_build(
         (REPO_ROOT / "docs" / "verified_topics.json", "docs"),
     ]
 
+    scripts_dir = REPO_ROOT / "skills" / "redocs" / "scripts"
     bundle_flag = "--onedir" if mode == "onedir" else "--onefile"
     cmd = [
         sys.executable,
@@ -135,6 +136,10 @@ def prepare_exe_build(
         name,
         "--icon",
         str(ico_path),
+        "--paths",
+        str(scripts_dir),
+        "--collect-data",
+        "docx",
     ]
     for src, dst in data_mounts:
         if src.exists():
@@ -147,6 +152,25 @@ def prepare_exe_build(
         "uvicorn.protocols.websockets.auto",
         "uvicorn.lifespan.on",
         "multipart",
+        "docx",
+        "lxml",
+        "lxml.etree",
+        "lxml._elementpath",
+        "fitz",
+        "PIL",
+        "PIL.Image",
+        "tkinter",
+        "tkinter.filedialog",
+        "redocs_citations",
+        "redocs_docforge",
+        "redocs_evidence",
+        "redocs_gdocs",
+        "redocs_hygiene",
+        "redocs_latex",
+        "redocs_qa",
+        "redocs_revision",
+        "redocs_setup",
+        "redocs_stats",
     ):
         cmd.extend(["--hidden-import", hidden])
 

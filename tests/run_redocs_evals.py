@@ -670,8 +670,26 @@ def main() -> None:
     assert ico_tmp.exists() and ico_tmp.stat().st_size > 200, "Multi-res .ico icon was not created"
     assert iss_tmp.exists() and "PrivilegesRequired=lowest" in iss_tmp.read_text(encoding="utf-8")
     cmd_joined = " ".join(dry_info["pyinstaller_cmd"])
-    for expected_tok in ("--onedir", "--noconsole", "ReDocS-Engine", "engine/assets", "engine/static", "skills/redocs/assets"):
+    for expected_tok in (
+        "--onedir",
+        "--noconsole",
+        "ReDocS-Engine",
+        "engine/assets",
+        "engine/static",
+        "skills/redocs/assets",
+        "--paths",
+        "skills/redocs/scripts",
+        "--collect-data docx",
+        "--hidden-import docx",
+        "--hidden-import lxml.etree",
+        "--hidden-import fitz",
+        "--hidden-import redocs_citations",
+        "--hidden-import redocs_qa",
+        "--hidden-import redocs_hygiene",
+    ):
         assert expected_tok in cmd_joined.replace("\\", "/"), f"Missing '{expected_tok}' in PyInstaller command: {cmd_joined}"
+    workflow_yml = (REPO_ROOT / ".github" / "workflows" / "release-exe.yml").read_text(encoding="utf-8")
+    assert "Smoke Test Frozen ReDocS-Engine.exe" in workflow_yml and "/api/health" in workflow_yml, "Missing CI .exe smoke test"
 
     results["13_picker_multifile_and_exe_builder"] = {
         "status": "PASS",

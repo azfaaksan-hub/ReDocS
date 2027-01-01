@@ -4,6 +4,13 @@ All notable changes and GitHub Release announcements for **Report Document Skill
 
 ---
 
+## [v1.2.3] — Hotfix: Windows `.exe` Bundling (`python-docx`, `lxml`, `PyMuPDF`) & CI Smoke Test
+
+- **Fixed Frozen `.exe` Crash (`ModuleNotFoundError: No module named 'docx'`):** Added `--paths skills/redocs/scripts`, `--collect-data docx`, and explicit `--hidden-import` entries (`docx`, `lxml`, `lxml.etree`, `fitz`, `PIL`, `tkinter.filedialog`, and all `redocs_*` modules) to `engine/build_exe.py` so the Windows `--onedir` installer and portable `.zip` bundle every runtime dependency cleanly.
+- **Automated Frozen `.exe` CI Smoke Test:** Added a boot + `/api/health` verification step in `.github/workflows/release-exe.yml` before publishing GitHub Release artifacts so broken executables can never be shipped.
+
+---
+
 ## [v1.2.2] — Floating `Radnabot` Mascot, Beginner Python & AI CLI Illustrated Guides, Custom Templates, Lecturer Notes, 90/10 Rule & Hygiene v0.7+
 
 ### Highlights (For GitHub Release Announcement)
