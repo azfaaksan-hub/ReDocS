@@ -5,7 +5,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REQ_FILE="$REPO_ROOT/setup/requirements.txt"
 SETUP_PY="$REPO_ROOT/skills/redocs/scripts/redocs_setup.py"
 
-echo "=== ReportDocSkill (ReDocS) One-Time Setup ==="
+echo "=== Report Document Skill (ReDocS) One-Time Setup ==="
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Error: python3 (3.10+) is required." >&2

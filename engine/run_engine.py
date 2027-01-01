@@ -1,4 +1,4 @@
-"""Launcher for ReDocS Engine App — smart single-instance & port-fallback desktop launcher (--app)."""
+"""Launcher for Report Document Skill (ReDocS) Engine — smart single-instance, port-fallback & Android LAN/PWA host."""
 from __future__ import annotations
 
 import argparse
@@ -42,10 +42,30 @@ def _find_chromium_binary() -> str | None:
     return next((c for c in candidates if c and Path(c).exists()), None)
 
 
+def detect_lan_ip() -> str:
+    """Detect active local Wi-Fi/LAN IPv4 without sending external network packets."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("10.255.255.255", 1))
+            ip = sock.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                return ip
+    except Exception:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip:
+            return ip
+    except Exception:
+        pass
+    return "127.0.0.1"
+
+
 def is_redocs_already_running(host: str, port: int) -> bool:
     """Return True if an existing ReDocS Engine instance is already responding on host:port."""
+    probe_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
     try:
-        with urllib.request.urlopen(f"http://{host}:{port}/api/health", timeout=0.6) as resp:
+        with urllib.request.urlopen(f"http://{probe_host}:{port}/api/health", timeout=0.6) as resp:
             if resp.status == 200:
                 payload = json.loads(resp.read().decode("utf-8"))
                 return payload.get("status") == "ok" and ("pdf_engine" in payload)
@@ -91,35 +111,51 @@ def launch_app_window(url: str) -> None:
     webbrowser.open(url)
 
 
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Launch Report Document Skill (ReDocS) Engine (--app Desktop & Android LAN/PWA Host)"
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8765, help="Preferred starting TCP port (default: 8765)")
+    parser.add_argument(
+        "--lan",
+        action="store_true",
+        help="Bind to 0.0.0.0 and print Wi-Fi LAN URL for Android / mobile PWA access",
+    )
+    parser.add_argument("--no-browser", action="store_true", help="Run API/UI server without opening a local window")
+    return parser
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Launch ReDocS Engine App (--app Desktop Window Mode)")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--no-browser", action="store_true", help="Run API/UI server without opening a window")
-    args = parser.parse_args()
+    args = build_arg_parser().parse_args()
+    bind_host = "0.0.0.0" if args.lan else args.host
+    local_host = "127.0.0.1" if bind_host in ("0.0.0.0", "::") else bind_host
 
     # Single-instance guard: if ReDocS Engine is already running on the requested port, just open the window cleanly
-    if is_redocs_already_running(args.host, args.port):
-        url = f"http://{args.host}:{args.port}"
+    if not args.lan and is_redocs_already_running(local_host, args.port):
+        url = f"http://{local_host}:{args.port}"
         if sys.stdout is not None:
-            print(f"ReDocS Engine already running at {url} — focusing window.")
+            print(f"Report Document Skill (ReDocS) Engine already running at {url} — focusing window.")
         if not args.no_browser:
             launch_app_window(url)
         sys.exit(0)
 
-    port = find_available_port(args.host, start_port=args.port, max_tries=21)
-    url = f"http://{args.host}:{port}"
+    port = find_available_port(bind_host, start_port=args.port, max_tries=21)
+    local_url = f"http://{local_host}:{port}"
     if sys.stdout is not None:
-        print(f"=== ReDocS Engine App v1.2.0 -> {url} ===")
+        print(f"=== Report Document Skill (ReDocS) Engine v1.2.1 -> {local_url} ===")
+        if args.lan or bind_host == "0.0.0.0":
+            lan_ip = detect_lan_ip()
+            print(f"=== Android / Mobile PWA (Same Wi-Fi) -> http://{lan_ip}:{port} (Chrome -> Add to Home Screen) ===")
         print("REMINDER: Keep your active AI/CLI or Web AI session open to receive the compiled Master Prompt.")
 
     if not args.no_browser:
-        threading.Thread(target=launch_app_window, args=(url,), daemon=True).start()
+        threading.Thread(target=launch_app_window, args=(local_url,), daemon=True).start()
 
     # Pass log_config=None when frozen with --noconsole so Uvicorn never crashes on sys.stdout=None
     uvicorn.run(
         create_app(),
-        host=args.host,
+        host=bind_host,
         port=port,
         log_level="warning",
         log_config=None if sys.stdout is None else uvicorn.config.LOGGING_CONFIG,

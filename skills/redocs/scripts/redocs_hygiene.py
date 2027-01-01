@@ -1,40 +1,96 @@
-"""ReDocS ProsePolish — Built-in Layer A invisible-Unicode & container metadata cleaner."""
+"""ReDocS ProsePolish — Layer A invisible-Unicode, exotic-space, tag-char & container metadata cleaner (v0.7+ parity)."""
 from __future__ import annotations
 
 import argparse
 import io
 import json
 import re
-import sys
 import zipfile
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import fitz
 
-INVISIBLE_CHARS = {
-    "\u200b",  # ZERO WIDTH SPACE
-    "\u200c",  # ZERO WIDTH NON-JOINER
-    "\u200d",  # ZERO WIDTH JOINER
-    "\u200e",  # LRM
-    "\u200f",  # RLM
-    "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",  # BIDI overrides
-    "\u2060", "\u2061", "\u2062", "\u2063", "\u2064",  # Word joiners
-    "\ufeff",  # BOM / ZWNBSP
-    "\u00ad",  # SOFT HYPHEN
-}
-INVISIBLE_RE = re.compile("[" + "".join(INVISIBLE_CHARS) + "]")
+# Direct strip characters (excludes U+200B which is context-checked for spaceless scripts, and exotic spaces which normalize to ' ')
+STRIP_INVISIBLES_RE = re.compile(
+    "["
+    "\u00ad"                  # SOFT HYPHEN
+    "\u200c\u200d"            # ZWNJ, ZWJ
+    "\u200e\u200f"            # LRM, RLM
+    "\u202a-\u202e"           # BIDI embedding/override
+    "\u2060-\u2064"           # Word joiners & invisible operators
+    "\u2066-\u2069"           # BIDI isolates
+    "\ufeff"                  # BOM / ZWNBSP
+    "\ufe00-\ufe0f"           # Variation Selectors
+    "\U000e0000-\U000e007f"   # Unicode Tag characters (hidden provenance tags)
+    "\U000e0100-\U000e01ef"   # Variation Selectors Supplement
+    "]"
+)
+
+# Exotic Unicode spaces -> normalized to standard ASCII space ' ' so adjacent words never fuse
+EXOTIC_SPACES_RE = re.compile("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]")
+
+# Spaceless Southeast Asian scripts (Thai, Lao, Myanmar, Khmer) where U+200B is a legitimate word-break hint
+_SPACELESS_CHAR_CLASS = r"\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff"
+_ZWSP_RE = re.compile("\u200b")
+_SPACELESS_NEIGHBOR_RE = re.compile(f"^[{_SPACELESS_CHAR_CLASS}]$")
+_CDATA_SPLIT_RE = re.compile(r"(<!\[CDATA\[.*?\]\]>)", re.DOTALL)
 
 
-def inspect_text_invisibles(text: str) -> int:
-    return len(INVISIBLE_RE.findall(text))
+def _is_legitimate_spaceless_zwsp(text: str, idx: int) -> bool:
+    prev_ch = text[idx - 1] if idx > 0 else ""
+    next_ch = text[idx + 1] if idx + 1 < len(text) else ""
+    return bool(_SPACELESS_NEIGHBOR_RE.match(prev_ch) and _SPACELESS_NEIGHBOR_RE.match(next_ch))
 
 
 def clean_text_invisibles(text: str) -> tuple[str, int]:
-    hits = inspect_text_invisibles(text)
-    if hits == 0:
-        return text, 0
-    return INVISIBLE_RE.sub("", text), hits
+    """Strip hidden provenance Unicode, normalize exotic spaces to ' ', and preserve ZWSP inside spaceless scripts."""
+    hits = 0
+
+    if "\u200b" in text:
+        out_chars: list[str] = []
+        for i, ch in enumerate(text):
+            if ch == "\u200b":
+                if _is_legitimate_spaceless_zwsp(text, i):
+                    out_chars.append(ch)
+                else:
+                    hits += 1
+            else:
+                out_chars.append(ch)
+        text = "".join(out_chars)
+
+    strip_matches = len(STRIP_INVISIBLES_RE.findall(text))
+    if strip_matches:
+        hits += strip_matches
+        text = STRIP_INVISIBLES_RE.sub("", text)
+
+    space_matches = len(EXOTIC_SPACES_RE.findall(text))
+    if space_matches:
+        hits += space_matches
+        text = EXOTIC_SPACES_RE.sub(" ", text)
+
+    return text, hits
+
+
+def inspect_text_invisibles(text: str) -> int:
+    _, hits = clean_text_invisibles(text)
+    return hits
+
+
+def clean_xml_preserving_cdata(xml_text: str) -> tuple[str, int]:
+    """Clean Layer A invisibles across XML text while leaving <![CDATA[...]]> blocks byte-for-byte untouched."""
+    if "<![CDATA[" not in xml_text:
+        return clean_text_invisibles(xml_text)
+    total_hits = 0
+    parts = _CDATA_SPLIT_RE.split(xml_text)
+    cleaned_parts: list[str] = []
+    for part in parts:
+        if part.startswith("<![CDATA[") and part.endswith("]]>"):
+            cleaned_parts.append(part)
+        else:
+            c_part, h = clean_text_invisibles(part)
+            total_hits += h
+            cleaned_parts.append(c_part)
+    return "".join(cleaned_parts), total_hits
 
 
 def inspect_and_clean_docx(path: Path, clean: bool = False, in_place: bool = False) -> dict:
@@ -47,10 +103,7 @@ def inspect_and_clean_docx(path: Path, clean: bool = False, in_place: bool = Fal
 
     with zipfile.ZipFile(io.BytesIO(raw), "r") as zin:
         names = zin.namelist()
-        if clean:
-            zout = zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED)
-        else:
-            zout = None
+        zout = zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED) if clean else None
 
         for name in names:
             data = zin.read(name)
@@ -97,11 +150,11 @@ def inspect_and_clean_docx(path: Path, clean: bool = False, in_place: bool = Fal
 
             elif name.startswith("word/") and name.endswith(".xml"):
                 txt = data.decode("utf-8", errors="ignore")
-                cleaned_txt, hits = clean_text_invisibles(txt)
+                cleaned_txt, hits = clean_xml_preserving_cdata(txt)
                 invisible_hits += hits
                 if clean and hits:
                     data = cleaned_txt.encode("utf-8")
-                    actions.append(f"stripped {hits} invisible chars in {name}")
+                    actions.append(f"stripped/normalized {hits} Layer A Unicode marks in {name}")
 
             if zout is not None:
                 zout.writestr(name, data)
@@ -158,7 +211,7 @@ def inspect_and_clean_text(path: Path, clean: bool = False, in_place: bool = Fal
     if clean:
         out_path.write_text(cleaned, encoding="utf-8")
         if hits:
-            actions.append(f"stripped {hits} invisible Unicode chars")
+            actions.append(f"stripped/normalized {hits} Layer A Unicode marks")
     return {
         "file": str(path),
         "output": str(out_path) if clean else None,

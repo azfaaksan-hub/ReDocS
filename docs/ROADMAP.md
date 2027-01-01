@@ -1,6 +1,6 @@
-# Roadmap — ReportDocSkill (`ReDocS`)
+# Roadmap — Report Document Skill (`ReDocS`)
 
-This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from the lean, battle-tested **v1.0.0** core release through **v1.1.0** (quality & pre-lab upgrades) and **v1.2.0** (the companion **ReDocS Engine App**, one-shot prompt compiler, batch execution, and revision ecosystem).
+This roadmap defines the phased evolution of **Report Document Skill (`ReDocS`)** from the lean, battle-tested **v1.0.0** core release through **v1.1.0** (quality & pre-lab upgrades) and **v1.2.0+** (the companion **ReDocS Engine App**, one-shot prompt compiler, interactive guided assistant, Android PWA/LAN support, batch execution, and revision ecosystem).
 
 ---
 
@@ -33,7 +33,7 @@ This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from 
 
 ---
 
-## v1.2.0 — Companion ReDocS Engine App & Ecosystem Power-Ups *(Current Release — 12/12 Evals Passing)*
+## v1.2.0 — Companion ReDocS Engine App & Ecosystem Power-Ups *(Shipped)*
 
 > **Role Impact:** Adds **1 optional on-demand role** — **Role 7: Revision & Peer-Review Specialist** (*Spesialis Revisi & Peer-Review*), loaded only when revising graded/reviewed drafts (`0` token overhead for new reports).
 
@@ -46,6 +46,19 @@ This roadmap defines the phased evolution of **ReportDocSkill (`ReDocS`)** from 
    - Emits OOXML `<w:ins>` / `<w:del>` revisions and a response-to-reviewer matrix when updating a report based on lecturer feedback.
 4. **LaTeX / Overleaf Export Adapter (`scripts/redocs_latex.py`)**
    - Native `.tex` output (IEEE / Springer / Academic Standard) with automatic `.bib` export for STEM/research workflows.
+
+---
+
+## v1.2.1 — Rebranding, Apple-Fluid Interactive Studio, Guide Assistant, Self-Contained Web AI Bundle & Android PWA *(Current Release — 15/15 Evals Passing)*
+
+1. **Official Rebranding to Report Document Skill (`ReDocS`)**
+   - Unified product identity across READMEs, PRDs, Windows Installer, plugin manifests, and visual studio banners while keeping `azfaaksan-hub/ReDocS` and `redocs` CLI identifiers intact.
+2. **Apple-Fluid 5-Stage Interactive Studio & Bilingual Live Sync (`ID / EN`)**
+   - Calm Midnight-Cobalt frosted-glass UI focusing on one stage at a time (`01` → `05`) with smooth directional transitions, sliding progress bar, and instant bilingual switching.
+3. **Interactive Spotlight Pop-up Tour & Contextual Guide Assistant**
+   - First-run welcome setup, per-stage *"What is this stage?"* explainers, floating **Guide Assistant** action highlighter, and a 9-step Spotlight Pop-up Tour across desktop and mobile bottom-sheets.
+4. **Zero-Install Web AI Bundle & Android Mobile PWA (`--lan`)**
+   - `redocs_web_bundle.zip` automatically embeds `redocs_skill/SKILL.md` and `prose-hygiene.md` alongside templates and evidence (`0` local paths), while standalone PWA (`/manifest.json` + `/sw.js`) and `launch_engine_android.bat` (`--lan`) bring the studio to Android phones over local Wi-Fi.
 
 ---
 

@@ -13,7 +13,7 @@ When `redocs_setup.py status` reports no saved profile, ask these short onboardi
    - `docx+pdf` (Word + PDF — default for full visual QA)
    - `docx` (Word `.docx` only)
    - `pdf` (PDF `.pdf` only)
-   - `latex` / `latex+pdf` *(planned v1.2 adapter)*
+   - `latex` / `latex+pdf` (Clean `.tex` + `.bib` academic output via `redocs_latex.py`)
 5. **Fallback Template (when no lecturer template is given):**
    - `academic-standard` (A4, Times New Roman 12 pt, 1.5 spacing, BAB I–IV/V)
    - `compact-engineering` (A4, Arial/Verdana 10 pt, concise 6-section layout)
@@ -43,6 +43,8 @@ Before drafting or deep analysis, run this lightweight check-in so both user and
 3. **Confirm Output Format(s) (Token-Saving Gate):**
    - Ask whether they want **Word (`.docx`)**, **PDF (`.pdf`)**, **LaTeX (`.tex`)**, or a **combination** (e.g., Word + PDF).
    - Skip unnecessary converters/builders for unrequested formats to keep token usage and runtime minimal.
+4. **Check for Lecturer / Assignment Specific Rules (`lecturer_notes`) & Saved Custom Templates:**
+   - Ask if there are any special lecturer/TA notes for this assignment (e.g., maximum page count, custom margin rules, mandatory datasheet comparison) and check whether they want to reuse a saved custom `.docx` template from `~/.config/redocs/templates/`.
 
 ---
 

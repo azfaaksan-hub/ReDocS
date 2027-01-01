@@ -1,7 +1,7 @@
 ---
 name: redocs
 description: >-
-  ReportDocSkill (ReDocS) — End-to-end self-contained AI Agent Skill for creating,
+  Report Document Skill (ReDocS) — End-to-end self-contained AI Agent Skill for creating,
   auditing, and polishing practical laboratory reports (laporan praktikum / laprak),
   scientific papers (Karya Tulis Ilmiah / KTI), project/field reports, and surgical
   single-chapter collaborative Google Docs edits. Includes 6 bilingual roles (EN/ID),
@@ -10,10 +10,11 @@ description: >-
   visual PDF QA, prose hygiene cleaning, and Google Docs Mode A/B sync. Always trigger
   whenever the user asks to write, structure, audit, humanize, or sync a lab report,
   practical report, laprak, KTI, or shared Google Docs academic report.
+license: MIT
 compatibility: Requires Python 3.10+ (python-docx, PyMuPDF, matplotlib, Pillow, numpy). Optional LibreOffice/WordCraft CLI for PDF export, ffmpeg for video frames, and Google OAuth for Mode B live Docs sync.
 ---
 
-# ReportDocSkill (`ReDocS`) — Master Skill Playbook
+# Report Document Skill (`ReDocS`) — Master Skill Playbook
 
 `ReDocS` is a **self-contained, cross-agent skill** designed to produce publication-grade laboratory practical reports (*laporan praktikum*), scientific papers (*KTI*), and collaborative Google Docs chapters with **zero fabricated data** and **deterministic visual QA**.
 
@@ -67,13 +68,14 @@ Before entering heavy intake or reading large files, run a fast, informative **P
 4. **Token-Saving Output Format Selector:** Ask explicitly which deliverable format(s) the user actually needs:
    - `Word (.docx)` only
    - `PDF (.pdf)` only
-   - `LaTeX (.tex)` only *(planned v1.2 adapter)*
+   - `LaTeX (.tex)` only
    - Or a **specific combination** (e.g., `Word + PDF`, `LaTeX + PDF`).
    - **Token-Saving Rule:** Never spend tokens generating or converting formats the user did not request.
 
 ### Phase 1 — Intake, Planning & Smart Fallback Gate (Role 1)
 Before writing any prose, present a concise **Execution Plan** and resolve missing inputs honestly:
-- **No Lecturer Template?** Do not block. Automatically offer `ReDocS`'s built-in generic templates (`Academic Standard`, `Compact Engineering`, or `KTI`) and confirm the user's choice.
+- **Saved Custom Templates or Fallback?** Check `~/.config/redocs/templates/` if the user named a saved custom lecturer template; if no lecturer template is given, automatically offer `ReDocS`'s built-in generic templates (`Academic Standard`, `Compact Engineering`, `KTI`, or `Pre-Lab Worksheet`) and confirm the user's choice.
+- **Lecturer / Assignment Specific Notes (`lecturer_notes`)?** Ask briefly whether the lecturer or teaching assistant gave special instructions (e.g., page limit, custom margins, datasheet comparison, appendix rules) and honor them strictly under the Zero-Fabrication Gate.
 - **No Lab Module / Manual?** **STOP and ask clarifying questions** before analyzing data:
   1. Experiment title & primary objective?
   2. What independent/dependent variables are shown in the photos/CSV?
@@ -109,6 +111,9 @@ Run `scripts/redocs_evidence.py scan <input_dir_or_zip>` and visually inspect ev
    ```
 4. Apply the natural-writing checklist in [references/prose-hygiene.md](./references/prose-hygiene.md) and always offer an optional **Layer B** prose humanization pass.
 
-### Phase 6 — Delivery & Optional Google Docs CloudSync (Role 6)
+### Phase 6 — Delivery, Optional Google Docs CloudSync & Mandatory 90% / 10% Check (Role 6)
 - Deliver clickable links to the final `.docx`, `.pdf`, and reproducible scripts.
 - For shared Google Docs: run `scripts/redocs_gdocs.py verify-scope` (must report `0 collateral edits`), then deliver either a standalone **Chapter-Only Paste-Ready `.docx`** (Mode A) or execute `live-push-docx` with conflict guard & automatic backup (Mode B).
+- **Mandatory 90% / 10% Final Check Notice:** Always close every completed report delivery with this concise reminder (matching the user's language):
+  - **ID:** *"Cek Ulang Wajib (Aturan 90% / 10%): Proses AI & ReDocS hanya dapat membantu memastikan sekitar 90% kerapian struktur, data, dan format. 10% terakhir sepenuhnya ada di tangan Anda — wajib periksa kembali isi tulisan, angka, rumus, dan kesesuaian aturan dosen sebelum dikumpulkan agar tidak ada kekeliruan yang terlewat."*
+  - **EN:** *"Mandatory Final Check (90% / 10% Rule): AI & ReDocS can only assist up to ~90% of structure, data, and formatting accuracy. The final 10% is in your hands — always review the prose, numbers, equations, and lecturer requirements yourself before submitting."*

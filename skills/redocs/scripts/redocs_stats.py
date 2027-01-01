@@ -86,7 +86,7 @@ def build_showcase_issue_url(
         f"- **VisualGuard QA Readiness Score:** `{int(readiness_score)}/100` (`PASS`)\n\n"
         "---\n"
         "**Pernyataan Transparansi & Lisensi (Disclosure & License Compliance):**\n"
-        "Laporan topik anonim ini dikirimkan secara sukarela (*opt-in*) semata-mata untuk **data perkembangan aplikasi ReDocS (ReportDocSkill)** "
+        "Laporan topik anonim ini dikirimkan secara sukarela (*opt-in*) semata-mata untuk **data perkembangan aplikasi Report Document Skill (ReDocS)** "
         "(pemetaan cakupan bidang keilmuan yang telah teruji) tanpa menyertakan nama, NIM, path komputer, foto, maupun isi dokumen pribadi, "
         "serta sepenuhnya mematuhi ketentuan **MIT License** (`LICENSE`).\n"
     )

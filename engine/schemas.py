@@ -40,6 +40,7 @@ class CompileJobInput(BaseModel):
     output_dir: str | None = None
     gdocs_url: str | None = None
     target_chapter: str | None = None
+    lecturer_notes: str = ""
     clarifications: dict[str, str] = Field(default_factory=dict)
 
 

@@ -1,15 +1,15 @@
-# Product Requirements Document (PRD) — ReportDocSkill (`ReDocS`)
+# Product Requirements Document (PRD) — Report Document Skill (`ReDocS`)
 
 > **[🇬🇧 Read PRD in English](./PRD.md)**
 
 | Informasi | Nilai |
 | :--- | :--- |
-| **Nama Produk** | **ReportDocSkill (`ReDocS`)** |
-| **Versi** | `1.0.0` |
+| **Nama Produk** | **Report Document Skill (`ReDocS`)** |
+| **Versi** | `1.2.1` |
 | **Kategori** | AI Agent Skill Open-Source (Standar `agentskills.io`) |
 | **Pembuat** | Muhammad Azfa Al Aksan Munandar (`azfaaksan-hub`) |
 | **Lisensi** | MIT License |
-| **Agen yang Didukung** | Google Antigravity (`agy`), Claude Code, OpenAI Codex CLI, Cursor, Gemini CLI |
+| **Agen yang Didukung** | Web AI (ChatGPT, Claude.ai, Gemini Web), Android Mobile PWA (`--lan`), Google Antigravity (`agy`), Claude Code, OpenAI Codex CLI, Cursor, Gemini CLI |
 
 ---
 
@@ -22,7 +22,7 @@ Mahasiswa, peneliti, dan asisten praktikum sering menghabiskan banyak waktu untu
 4. **Menimpa Kerja Teman di Google Docs:** Mengedit satu bab pada dokumen kelompok berisiko merusak bab lain yang sedang dikerjakan rekan tim.
 5. **Gaya Bahasa Kaku & Metadata Kotor:** Banyak pola kalimat khas AI, karakter Unicode tersembunyi, dan metadata aplikasi yang tertinggal di file `.docx`/`.pdf`.
 
-**`ReDocS` (`ReportDocSkill`)** menyelesaikan kelima masalah tersebut dalam **satu repositori skill terpadu dan mandiri** dengan 6 peran spesialis bilingual, skrip verifikasi Python deterministik, mekanisme tanya-jawab adaptif saat bahan tidak lengkap, serta dukungan ekspor DOCX, PDF, dan Google Docs.
+**`ReDocS` (`Report Document Skill`)** menyelesaikan kelima masalah tersebut dalam **satu repositori skill terpadu dan mandiri** dengan 6 peran spesialis bilingual, skrip verifikasi Python deterministik, mekanisme tanya-jawab adaptif saat bahan tidak lengkap, serta dukungan ekspor DOCX, PDF, dan Google Docs.
 
 ---
 

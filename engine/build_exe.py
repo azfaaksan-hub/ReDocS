@@ -1,4 +1,4 @@
-"""PyInstaller (--onedir) + Inno Setup Windows Installer & SHA-256 generator for ReDocS Engine App."""
+"""PyInstaller (--onedir) + Inno Setup Windows Installer & SHA-256 generator for Report Document Skill (ReDocS)."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PNG = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.png"
 DEFAULT_ICO = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.ico"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 
 
 def convert_png_to_ico(png_path: Path = DEFAULT_PNG, ico_out: Path = DEFAULT_ICO) -> Path:
@@ -44,9 +44,9 @@ def generate_inno_script(
     license_file = REPO_ROOT / "LICENSE"
     iss_content = f"""[Setup]
 AppId={{{{7B4F0E5A-92D1-4A1E-B8A0-3C7D5E2F1200}}}}
-AppName=ReDocS Engine
+AppName=Report Document Skill (ReDocS) Engine
 AppVersion={version}
-AppPublisher=ReportDocSkill (ReDocS) Open-Source Project
+AppPublisher=Report Document Skill (ReDocS) Open-Source Project
 AppPublisherURL=https://github.com/azfaaksan-hub/ReDocS
 DefaultDirName={{autopf}}\\ReDocS-Engine
 DefaultGroupName=ReDocS Engine
@@ -69,6 +69,7 @@ Source: "{dist_app_dir}\\*"; DestDir: "{{app}}"; Flags: ignoreversion recursesub
 
 [Icons]
 Name: "{{group}}\\ReDocS Engine"; Filename: "{{app}}\\ReDocS-Engine.exe"
+Name: "{{group}}\\ReDocS Engine (Android Wi-Fi Mode)"; Filename: "{{app}}\\ReDocS-Engine.exe"; Parameters: "--lan"
 Name: "{{autodesktop}}\\ReDocS Engine"; Filename: "{{app}}\\ReDocS-Engine.exe"; Tasks: desktopicon
 
 [Run]
@@ -114,6 +115,8 @@ def prepare_exe_build(
     data_mounts = [
         (REPO_ROOT / "engine" / "assets", "engine/assets"),
         (REPO_ROOT / "engine" / "static", "engine/static"),
+        (REPO_ROOT / "skills" / "redocs" / "SKILL.md", "skills/redocs"),
+        (REPO_ROOT / "skills" / "redocs" / "references", "skills/redocs/references"),
         (REPO_ROOT / "skills" / "redocs" / "assets", "skills/redocs/assets"),
         (REPO_ROOT / "skills" / "redocs" / "scripts", "skills/redocs/scripts"),
         (REPO_ROOT / "docs" / "verified_topics.json", "docs"),

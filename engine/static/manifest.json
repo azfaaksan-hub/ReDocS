@@ -1,0 +1,20 @@
+{
+  "name": "Report Document Skill (ReDocS)",
+  "short_name": "ReDocS",
+  "description": "Zero-token local evidence scanner, interactive guided assistant, and One-Shot Master Prompt compiler for academic & laboratory reports.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050c1a",
+  "theme_color": "#050c1a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/assets/emblem-redocs-p3r.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

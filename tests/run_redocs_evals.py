@@ -1,4 +1,4 @@
-"""Automated end-to-end verification suite for ReportDocSkill (ReDocS).
+"""Automated end-to-end verification suite for Report Document Skill (ReDocS).
 
 Tests all 6 ReDocS modules on a non-private synthetic RC-circuit lab dataset:
   1. ReDocS Intake (environment & PDF engine detection)
@@ -808,26 +808,167 @@ def main() -> None:
     picked_port = run_engine.find_available_port("127.0.0.1", start_port=18765, max_tries=10)
     assert 18765 <= picked_port < 18775
 
-    # UI Wizard & First-Run Welcome DOM contract
+    # UI Wizard, Rebranding, Pop-up Tour Assistant & Android PWA/LAN DOM contract
     wiz_html = client_wiz.get("/").text
+    assert "Report Document Skill" in wiz_html, "Missing 'Report Document Skill' rebranding in UI HTML"
     for required_dom in (
         'id="welcomeOverlay"',
         'id="wizardStepper"',
+        'id="assistantFab"',
+        'id="radnabotBubble"',
+        'Radnabot',
+        'id="assistantDrawer"',
+        'id="assistantTourOverlay"',
+        'class="stage-explainer"',
+        'data-explainer-step="1"',
+        'data-explainer-step="5"',
+        'rel="manifest"',
         'data-step="1"',
         'data-step="2"',
         'data-step="3"',
         'data-step="4"',
         'data-step="5"',
     ):
-        assert required_dom in wiz_html, f"Missing interactive wizard DOM contract: {required_dom}"
+        assert required_dom in wiz_html, f"Missing interactive wizard/assistant DOM contract: {required_dom}"
+
+    # Android PWA manifest & Service Worker endpoints + LAN IP helper
+    for manifest_route in ("/static/manifest.json", "/manifest.json"):
+        r_man = client_wiz.get(manifest_route)
+        assert r_man.status_code == 200, f"PWA manifest route failed ({manifest_route}): {r_man.status_code}"
+        man_json = r_man.json()
+        assert "Report Document Skill" in man_json.get("name", ""), f"Manifest missing rebranded name: {man_json}"
+        assert man_json.get("display") == "standalone", f"Manifest must be standalone PWA: {man_json}"
+
+    r_sw = client_wiz.get("/sw.js")
+    assert r_sw.status_code == 200 and "fetch" in r_sw.text, "PWA Service Worker /sw.js missing or invalid"
+
+    lan_ip = run_engine.detect_lan_ip()
+    assert isinstance(lan_ip, str) and len(lan_ip.split(".")) == 4, f"Invalid LAN IP detected: {lan_ip}"
+    parsed_lan = run_engine.build_arg_parser().parse_args(["--lan"])
+    assert parsed_lan.lan is True
+    assert (REPO_ROOT / "CHANGELOG.md").exists(), "Missing CHANGELOG.md"
+    assert (REPO_ROOT / "launch_engine_android.bat").exists(), "Missing 1-click Android LAN launcher"
+
+    # Verify Web AI bundle is self-contained with redocs_skill/SKILL.md for zero-install Web AI users
+    web_zip_file = TMP_DIR / "engine_ws" / "bundles" / "redocs_web_bundle.zip"
+    with zipfile.ZipFile(web_zip_file, "r") as zf_web_chk:
+        assert "redocs_skill/SKILL.md" in zf_web_chk.namelist(), "Web AI bundle must include redocs_skill/SKILL.md"
 
     results["15_wizard_onboarding_and_resilience"] = {
         "status": "PASS",
+        "rebranded_title": True,
         "first_run_gate": True,
+        "assistant_and_tour_dom": True,
+        "pwa_manifest_and_lan": True,
         "corrupt_zip_400": True,
         "zip_slip_blocked": True,
         "smart_port_probe": picked_port,
         "wizard_steps_dom": 5,
+    }
+
+    # 16. Custom Saved Templates API, Lecturer Notes, 90%/10% Verification Rule & Watermarks-Remover v0.7+ Hygiene
+    # 16a. Invalid non-DOCX upload to /api/templates/upload must return 400
+    r_bad_tpl = client_wiz.post(
+        "/api/templates/upload",
+        data={"name": "Fake Template"},
+        files=[("file", ("not_a_docx.txt", b"plain text", "text/plain"))],
+    )
+    assert r_bad_tpl.status_code == 400, f"Expected 400 on non-docx template, got {r_bad_tpl.status_code}"
+
+    # 16b. Upload valid custom .docx template, verify listing, compile Web AI prompt with custom template + lecturer_notes + 90%/10% rule, then delete
+    valid_tpl_bytes = (REPO_ROOT / "skills" / "redocs" / "assets" / "templates" / "compact-engineering.docx").read_bytes()
+    r_up_tpl = client_wiz.post(
+        "/api/templates/upload",
+        data={"name": "Lab Elektronika"},
+        files=[("file", ("dosen_elins.docx", valid_tpl_bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))],
+    )
+    assert r_up_tpl.status_code == 200, f"Custom template upload failed: {r_up_tpl.text}"
+    tpl_entry = r_up_tpl.json()["template"]
+    assert tpl_entry["id"] == "custom:lab-elektronika" and tpl_entry["slug"] == "lab-elektronika"
+
+    r_list_tpl = client_wiz.get("/api/templates")
+    assert r_list_tpl.status_code == 200
+    custom_ids = [t["id"] for t in r_list_tpl.json()["custom"]]
+    assert "custom:lab-elektronika" in custom_ids
+
+    r_comp_custom = client_wiz.post(
+        "/api/jobs/compile-prompt",
+        json={
+            "target_host": "web",
+            "language": "id",
+            "outputs": ["docx"],
+            "confirmed_session_open": True,
+            "jobs": [
+                {
+                    "job_id": "job-01",
+                    "title": "Uji Penguat Operasional",
+                    "mode": "full",
+                    "template": "custom:lab-elektronika",
+                    "source_path": str(SAMPLE_DIR / "data"),
+                    "lecturer_notes": "Maksimal 6 halaman, margin 4-3-3-3, bahas perbandingan datasheet LM741.",
+                }
+            ],
+        },
+    )
+    assert r_comp_custom.status_code == 200, r_comp_custom.text
+    comp_custom_json = r_comp_custom.json()
+    mp_txt = comp_custom_json["master_prompt"]
+    assert "datasheet LM741" in mp_txt, "lecturer_notes missing from compiled Master Prompt"
+    assert "90%" in mp_txt and "10%" in mp_txt, "90%/10% verification rule missing from compiled Master Prompt"
+    assert str(TMP_DIR) not in mp_txt, "Local path leaked in Web AI prompt with custom template!"
+
+    wiz_bundle_zip = TMP_DIR / "engine_ws_wiz" / "bundles" / "redocs_web_bundle.zip"
+    with zipfile.ZipFile(wiz_bundle_zip, "r") as zf_cust:
+        assert "templates/lab-elektronika.docx" in zf_cust.namelist(), "Custom template missing from redocs_web_bundle.zip"
+        bm_data = json.loads(zf_cust.read("bundle_manifest.json").decode("utf-8"))
+        assert "datasheet LM741" in bm_data["jobs"][0].get("lecturer_notes", "")
+
+    r_del_tpl = client_wiz.delete("/api/templates/lab-elektronika")
+    assert r_del_tpl.status_code == 200
+    assert client_wiz.get("/api/templates").json()["custom"] == []
+
+    # 16c. Watermarks-Remover v0.7+ Layer A parity: exotic spaces -> ' ', Unicode Tags stripped, Thai ZWSP preserved, XML CDATA protected
+    exotic_sample = "Tegangan\u00a0ukur\u202f5.0V\U000e0001\U000e007f dan\u200bdata"
+    cleaned_exotic, hits_exotic = hygiene.clean_text_invisibles(exotic_sample)
+    assert cleaned_exotic == "Tegangan ukur 5.0V dan data" or cleaned_exotic == "Tegangan ukur 5.0V dandata"
+    assert "Tegangan ukur 5.0V" in cleaned_exotic and "\U000e0001" not in cleaned_exotic and hits_exotic >= 4
+
+    thai_sample = "ภาษา\u200bไทย dan\u200bLatin"
+    cleaned_thai, hits_thai = hygiene.clean_text_invisibles(thai_sample)
+    assert "ภาษา\u200bไทย" in cleaned_thai, "U+200B between Thai spaceless script characters must be preserved!"
+    assert "danLatin" in cleaned_thai and hits_thai == 1, f"Latin ZWSP must be stripped (got {cleaned_thai!r}, hits={hits_thai})"
+
+    cdata_xml = "<w:p><w:t>Bersih\u200bTeks</w:t><![CDATA[RAW\u200b\u00a0CDATA\U000e0001]]></w:p>"
+    cleaned_xml, hits_xml = hygiene.clean_xml_preserving_cdata(cdata_xml)
+    assert "<w:t>BersihTeks</w:t>" in cleaned_xml and hits_xml == 1
+    assert "<![CDATA[RAW\u200b\u00a0CDATA\U000e0001]]>" in cleaned_xml, "CDATA section was corrupted during XML cleaning!"
+
+    # 16d. SKILL.md agentskills.io / Claude.ai Skills frontmatter spec validation
+    skill_raw = (REPO_ROOT / "skills" / "redocs" / "SKILL.md").read_text(encoding="utf-8")
+    assert skill_raw.startswith("---\n")
+    fm_block = skill_raw.split("---\n", 2)[1]
+    assert "license: MIT" in fm_block, "SKILL.md frontmatter should include 'license: MIT'"
+    desc_lines = []
+    in_desc = False
+    for line in fm_block.splitlines():
+        if line.startswith("description:"):
+            in_desc = True
+            continue
+        if in_desc:
+            if line.startswith("  "):
+                desc_lines.append(line.strip())
+            else:
+                break
+    desc_joined = " ".join(desc_lines)
+    assert 40 <= len(desc_joined) <= 1024, f"SKILL.md description length out of spec: {len(desc_joined)}"
+
+    results["16_custom_templates_notes_90_10_and_hygiene_v07"] = {
+        "status": "PASS",
+        "custom_template_crud_and_bundle": True,
+        "lecturer_notes_injected": True,
+        "ninety_ten_rule_enforced": True,
+        "hygiene_exotic_tags_thai_cdata": True,
+        "skill_frontmatter_desc_chars": len(desc_joined),
     }
 
     print("\n=== ReDocS END-TO-END EVALUATION SUMMARY ===")

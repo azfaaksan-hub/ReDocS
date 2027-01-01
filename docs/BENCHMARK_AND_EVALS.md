@@ -1,4 +1,4 @@
-# Verified Evaluation & Benchmark Report — ReportDocSkill (`ReDocS`)
+# Verified Evaluation & Benchmark Report — Report Document Skill (`ReDocS`)
 
 This document records **reproducible automated test results** on the bundled non-private synthetic dataset (`examples/sample-rc-circuit/`) alongside an **anonymized real-world validation summary** (zero personal names, student IDs, or private institutional materials).
 
@@ -24,7 +24,8 @@ Executed on Windows 11 (`Python 3.10.11`, PDF Engine: `wordcraft_cli`):
 | **12. ReDocS Engine App (CLI + Web AI)** | `engine/app.py`, `engine/compiler.py` | Scanned 3 batch jobs via FastAPI, compiled CLI Master Prompt + Web-Safe Prompt (`0` local paths) + `redocs_web_bundle.zip` | **PASS** |
 | **13. OS Pickers, Multi-File & EXE Builder** | `engine/app.py`, `engine/paths.py`, `engine/build_exe.py` | Loose multi-file upload (`PNG + CSV`), `output_dir` routed in CLI & scrubbed in Web AI, `_MEIPASS` path resolver, `.ico` & PyInstaller dry-run verified | **PASS** |
 | **14. Opt-In Verified Topics & MIT Stats** | `redocs_setup.py`, `redocs_stats.py`, `engine/app.py` | Default `share_verified_topics=False`, `0` silent telemetry, local counter + anonymous MIT-compliant GitHub Showcase Issue URL & auto-counter workflow verified | **PASS** |
-| **15. Interactive Wizard & Error Hardening** | `engine/run_engine.py`, `engine/app.py`, `engine/static/*` | First-run welcome gate (`onboarding_completed`), single-step clickable wizard (`1..5`), prerequisite probe, smart port/single-instance guard, corrupt-ZIP `400` & Zip-Slip blocked | **PASS** |
+| **15. Interactive Wizard, Assistant & PWA** | `engine/run_engine.py`, `engine/app.py`, `engine/static/*` | First-run welcome gate, single-step clickable wizard (`1..5`), spotlight pop-up tour & stage assistant, PWA manifest/SW + `--lan`, corrupt-ZIP `400` & Zip-Slip blocked | **PASS** |
+| **16. Custom Templates, Notes, 90/10 & Hygiene v0.7+** | `engine/app.py`, `engine/compiler.py`, `redocs_hygiene.py` | Saved `.docx` template CRUD + Web ZIP auto-bundling (`0` local paths), `lecturer_notes`, mandatory `90%/10%` check notice, exotic-space/Tag-char/Thai-ZWSP/CDATA hygiene & `SKILL.md` spec verified | **PASS** |
 
 ### Visual Proof of Generated Sample Output
 

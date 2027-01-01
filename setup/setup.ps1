@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    One-time onboarding & setup script for ReportDocSkill (ReDocS) on Windows.
+    One-time onboarding & setup script for Report Document Skill (ReDocS) on Windows.
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File setup\setup.ps1
 #>
@@ -14,7 +14,7 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $ReqFile = Join-Path $PSScriptRoot "requirements.txt"
 $SetupPy = Join-Path $RepoRoot "skills\redocs\scripts\redocs_setup.py"
 
-Write-Host "=== ReportDocSkill (ReDocS) One-Time Setup ===" -ForegroundColor Cyan
+Write-Host "=== Report Document Skill (ReDocS) One-Time Setup ===" -ForegroundColor Cyan
 
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
     Write-Error "Python 3.10+ is required. Install Python first."

@@ -2,48 +2,58 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReDocS Engine — Zero-Token Lab Report &amp; Prompt Compiler</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050c1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ReDocS" />
+  <title>Report Document Skill (ReDocS) — Interactive Studio</title>
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/assets/emblem-redocs-p3r.png" />
+  <link rel="apple-touch-icon" href="/assets/emblem-redocs-p3r.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <!-- First-Run Interactive Welcome Screen (Shown ONLY on first install when onboarding_completed === false) -->
+  <!-- Subtle Ambient Cobalt Light Field (Calm P3R Soul, Zero Visual Clutter) -->
+  <div class="ambient-field" aria-hidden="true">
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+  </div>
+
+  <!-- First-Run Interactive Welcome Modal (Shown ONLY when onboarding_completed === false) -->
   <div id="welcomeOverlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <div class="welcome-shard-bg" aria-hidden="true"></div>
     <div class="welcome-card">
       <div class="welcome-head">
-        <img src="/assets/emblem-redocs-p3r.png" alt="ReDocS Prism Emblem" class="welcome-emblem" width="76" height="76" />
+        <img src="/assets/emblem-redocs-p3r.png" alt="ReDocS Emblem" class="welcome-emblem" width="60" height="60" />
         <div>
-          <p class="tactical-kicker">FIRST-TIME LAUNCH // SYSTEM INITIALIZATION</p>
-          <h2 id="welcomeTitle">Halo! Kamu baru pertama kali menggunakan ReDocS?</h2>
+          <p class="eyebrow">REPORT DOCUMENT SKILL · FIRST LAUNCH</p>
+          <h2 id="welcomeTitle">Halo! Baru pertama kali memakai ReDocS?</h2>
         </div>
       </div>
 
       <!-- Choice View -->
       <div id="welcomeChoiceView" class="welcome-body">
         <p class="welcome-copy">
-          <strong>ReDocS Engine</strong> memindai folder/ZIP praktikum secara lokal dengan <strong>0 token LLM</strong> dan menyusun
-          <strong>1 Master Prompt</strong> siap pakai untuk AI CLI maupun AI Web. Pilih jalur masuk Anda:
+          <strong>Report Document Skill (ReDocS)</strong> memindai folder atau ZIP praktikum secara lokal dengan <strong>0 token LLM</strong>, lalu menyusun <strong>1 Master Prompt</strong> siap pakai untuk AI CLI maupun AI Web.
         </p>
         <div class="welcome-actions">
-          <button type="button" id="btnWelcomeNewUser" class="reload-fire-btn">
-            <span class="fire-tag">BARU</span>
-            <span>Ya, Saya Baru (Setup Cepat 30 Detik)</span>
+          <button type="button" id="btnWelcomeNewUser" class="btn btn-primary btn-lg">
+            <span>Ya, Saya Baru — Setup &amp; Panduan Cepat</span>
           </button>
-          <button type="button" id="btnWelcomeExperienced" class="action-btn secondary">
-            Sudah Pernah Pakai (Langsung ke Step 1)
+          <button type="button" id="btnWelcomeExperienced" class="btn btn-ghost btn-lg">
+            Sudah Pernah Pakai — Langsung ke Step 1
           </button>
         </div>
       </div>
 
-      <!-- 30-Second Quick Setup Card for New Users -->
+      <!-- 30-Second Quick Setup View -->
       <div id="welcomeSetupView" class="welcome-body hidden">
-        <p class="welcome-copy">Atur preferensi dasar sekali saja (tersimpan aman secara lokal di luar Git, bisa diubah kapan pun di tiap tahapan):</p>
-        <div class="controls-grid">
+        <p class="welcome-copy">Atur preferensi dasar sekali saja (tersimpan aman di perangkat lokal dan bisa diubah kapan saja).</p>
+        <div class="controls-grid compact-grid">
           <div class="field-group">
             <label class="field-label" for="welcomeLangSelect">Bahasa Laporan Default</label>
             <select id="welcomeLangSelect" class="studio-input">
@@ -60,79 +70,123 @@
             </select>
           </div>
         </div>
-        <label class="check-pill" style="margin-top:0.9rem; width:100%;">
-          <input type="checkbox" id="welcomeShareTopics" />
-          <span>Opt-in Berbagi Topik Anonim (Untuk Data Perkembangan Aplikasi ReDocS • Patuh Lisensi MIT • 0 Data Pribadi)</span>
-        </label>
-        <div class="welcome-actions" style="margin-top:1.1rem;">
-          <button type="button" id="btnWelcomeSaveStart" class="action-btn primary">Simpan &amp; Mulai Step 1 →</button>
-          <button type="button" id="btnWelcomeBack" class="action-btn ghost">← Kembali</button>
+        <div class="welcome-checks">
+          <label class="check-row">
+            <input type="checkbox" id="welcomeAutoTour" checked />
+            <span>Aktifkan <strong>Asisten Tur Pop-up</strong> di Step 1 agar diarahkan klik demi klik</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="welcomeShareTopics" />
+            <span>Opt-in berbagi topik anonim untuk pengembangan ReDocS (0 data pribadi · MIT License)</span>
+          </label>
+        </div>
+        <div class="welcome-actions">
+          <button type="button" id="btnWelcomeSaveStart" class="btn btn-primary">Simpan &amp; Mulai Step 1 →</button>
+          <button type="button" id="btnWelcomeBack" class="btn btn-ghost">← Kembali</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Pinned Top Warning Ribbon (Adaptive CLI vs Web AI & ID vs EN) -->
-  <div class="pinned-warning-bar" role="status" aria-live="polite">
-    <span class="warning-slash" aria-hidden="true"></span>
-    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3L2 21h20L12 3zm0 5.8l5.8 10.2H6.2L12 8.8zm-1 3.2v3.5h2V12h-2zm0 4.7v1.8h2v-1.8h-2z" fill="currentColor"/>
-    </svg>
-    <p id="topWarningText" class="warning-copy">
-      Jangan tutup AI / CLI yang sedang aktif. ReDocS Engine hanya memindai berkas dan menyusun Master Prompt siap pakai — tempelkan hasil prompt ke AI/CLI Anda untuk membuat laporan.
-    </p>
-    <div class="lang-switch" role="group" aria-label="UI Language">
-      <button type="button" id="btnUiId" class="chip-btn active" data-ui-lang="id">ID</button>
-      <button type="button" id="btnUiEn" class="chip-btn" data-ui-lang="en">EN</button>
+  <!-- Interactive Spotlight Coachmark Pop-up Tour (Guided by Radnabot) -->
+  <div id="assistantTourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="assistantSpotlight" class="tour-spotlight" aria-hidden="true"></div>
+    <div id="assistantPopover" class="tour-popover">
+      <div class="tour-meta">
+        <div class="tour-bot-head">
+          <svg class="radnabot-mini-svg" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+            <rect x="7" y="12" width="34" height="26" rx="11" fill="#0b1f47" stroke="#38e8ff" stroke-width="2.2"/>
+            <rect x="13" y="18" width="22" height="12" rx="6" fill="#050c1a"/>
+            <circle cx="19.5" cy="24" r="2.6" fill="#38e8ff"/>
+            <circle cx="28.5" cy="24" r="2.6" fill="#38e8ff"/>
+            <line x1="24" y1="12" x2="24" y2="6" stroke="#38e8ff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="24" cy="5" r="2.5" fill="#38e8ff"/>
+          </svg>
+          <span id="tourStepBadge" class="tour-badge">Radnabot · Panduan 1 / 9</span>
+        </div>
+        <button type="button" id="btnTourClose" class="icon-close-btn" aria-label="Tutup panduan">✕</button>
+      </div>
+      <h3 id="tourTitle" class="tour-title">Pilih Target AI</h3>
+      <p id="tourBody" class="tour-body"></p>
+      <div id="tourClickHint" class="tour-click-hint"></div>
+      <div class="tour-footer">
+        <button type="button" id="btnTourPrev" class="btn btn-ghost btn-sm">← Sebelumnya</button>
+        <div class="tour-footer-right">
+          <button type="button" id="btnTourSkip" class="btn btn-text btn-sm">Lewati</button>
+          <button type="button" id="btnTourNext" class="btn btn-primary btn-sm">Lanjut →</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Error / Status Notification Banner -->
-  <div id="toastBanner" class="toast-banner hidden" role="alert"></div>
-
-  <!-- Hero Studio Shell -->
-  <header class="hero-shell">
-    <img src="/assets/hero-bg-p3r.png" alt="" class="hero-backdrop" aria-hidden="true" />
-    <div class="hero-overlay"></div>
-    <div class="container hero-grid">
-      <div class="hero-brand">
-        <div class="brand-lockup">
-          <img src="/assets/emblem-redocs-p3r.png" alt="ReDocS Prism Emblem" class="brand-emblem" width="66" height="66" />
-          <div>
-            <p class="tactical-kicker">REPORTDOCSKILL // ZERO-TOKEN INTERACTIVE WIZARD v1.2</p>
-            <h1>ReDocS Engine</h1>
-          </div>
+  <!-- Calm Sticky Apple-Style Glass Top Bar -->
+  <header class="studio-topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-brand">
+        <img src="/assets/emblem-redocs-p3r.png" alt="ReDocS Emblem" class="topbar-emblem" width="34" height="34" />
+        <div class="topbar-titles">
+          <span class="topbar-name">Report Document Skill</span>
+          <span class="topbar-sub">ReDocS Engine</span>
         </div>
-        <p id="heroSubtitle" class="hero-lead">
-          Fokus satu tahapan per layar — klik menu tahapan atau bilik 6-Chamber kapan saja untuk melompat dan mengubah pengaturan tanpa kehilangan data.
+      </div>
+
+      <div class="topbar-reminder" role="status" aria-live="polite">
+        <span class="status-dot warn" aria-hidden="true"></span>
+        <p id="topWarningText" class="reminder-text">
+          Jangan tutup AI / CLI yang sedang aktif. ReDocS Engine hanya memindai berkas dan menyusun Master Prompt siap pakai.
         </p>
-        <div class="telemetry-strip">
-          <span class="telemetry-pill" id="healthBadge">Engine: Checking...</span>
-          <span class="telemetry-pill" id="pdfEngineBadge">PDF: Detecting...</span>
-          <span class="telemetry-pill" id="verifiedRunsBadge">Verified Runs: 15+ Public • 0 Local</span>
-          <span class="telemetry-pill cyan" id="activeTargetBadge">Target: CLI Local Agent</span>
-        </div>
       </div>
 
-      <!-- Clickable 6-Chamber RELOAD Tactical Wheel (Synced with Wizard Steps) -->
-      <aside class="chamber-hud" aria-label="6-Chamber ReDocS Interactive Stage Wheel">
-        <div class="chamber-wheel-wrap" id="chamberWheelWrap">
-          <img src="/assets/reload-chamber-p3r.png" alt="ReDocS 6-Chamber Tactical Reload Wheel" id="reloadChamberImg" class="chamber-img" width="168" height="168" />
+      <div class="topbar-actions">
+        <button type="button" id="btnOpenTourTop" class="btn btn-subtle btn-sm" title="Jalankan tur panduan klik demi klik">
+          <span class="guide-dot" aria-hidden="true"></span>
+          <span id="lblGuideBtn">Panduan</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="UI Language">
+          <button type="button" id="btnUiId" class="lang-btn active" data-ui-lang="id">ID</button>
+          <button type="button" id="btnUiEn" class="lang-btn" data-ui-lang="en">EN</button>
         </div>
-        <ol class="chamber-list" id="chamberList">
-          <li class="chamber-slot armed current" data-chamber="1" data-jump-step="1" tabindex="0" role="button"><span>01</span> TARGET &amp; FORMAT</li>
-          <li class="chamber-slot" data-chamber="2" data-jump-step="2" tabindex="0" role="button"><span>02</span> BUKTI &amp; FOLDER</li>
-          <li class="chamber-slot" data-chamber="3" data-jump-step="3" tabindex="0" role="button"><span>03</span> KLARIFIKASI</li>
-          <li class="chamber-slot" data-chamber="4" data-jump-step="4" tabindex="0" role="button"><span>04</span> RELOAD PROMPT</li>
-          <li class="chamber-slot" data-chamber="5" data-jump-step="5" tabindex="0" role="button"><span>05</span> VISUALGUARD QA</li>
-          <li class="chamber-slot" data-chamber="6" data-jump-step="3" tabindex="0" role="button"><span>06</span> CLOUDSYNC</li>
-        </ol>
-      </aside>
+      </div>
     </div>
   </header>
 
-  <main class="container workspace-grid">
-    <!-- Always-Visible Clickable Stage Stepper Navigation -->
+  <!-- Toast Status Notification -->
+  <div id="toastBanner" class="toast-banner hidden" role="alert"></div>
+
+  <!-- Serene Studio Hero & Compact Chamber Progress -->
+  <section class="studio-intro">
+    <div class="container intro-grid">
+      <div class="intro-copy">
+        <p class="eyebrow">REPORT DOCUMENT SKILL (REDOCS) · ZERO-TOKEN WORKSPACE</p>
+        <h1 id="heroTitle">Susun laporan rapi, fokus satu tahap dalam sekali lihat.</h1>
+        <p id="heroSubtitle" class="intro-lead">
+          Pilih tahapan di bawah kapan saja untuk mengubah pengaturan. Asisten Panduan siap mengarahkan apa yang perlu diklik di setiap langkah.
+        </p>
+        <div class="telemetry-row" aria-label="Status Sistem">
+          <span class="meta-chip" id="healthBadge">Engine: Checking...</span>
+          <span class="meta-chip" id="pdfEngineBadge">PDF: Detecting...</span>
+          <span class="meta-chip" id="verifiedRunsBadge">Verified: 15+ Public • 0 Local</span>
+          <span class="meta-chip accent" id="activeTargetBadge">Target: CLI Local Agent</span>
+        </div>
+      </div>
+
+      <!-- Restrained Signature P3R Rotating Chamber Indicator -->
+      <div class="chamber-dial" aria-label="Indikator Tahap Aktif">
+        <div class="chamber-ring">
+          <img src="/assets/reload-chamber-p3r.png" alt="ReDocS Stage Chamber" id="reloadChamberImg" class="chamber-img" width="96" height="96" />
+        </div>
+        <div class="chamber-readout">
+          <span class="chamber-kicker" id="chamberStepLabel">TAHAP 01 / 05</span>
+          <strong class="chamber-title" id="chamberStepName">Target &amp; Format</strong>
+          <span class="chamber-hint" id="chamberStepShort">Atur AI tujuan &amp; format file</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Single-Step Interactive Workspace -->
+  <main class="container workspace-shell">
+    <!-- Unified Clickable Interactive Stage Stepper -->
     <nav id="wizardStepper" class="wizard-stepper" aria-label="Tahapan Pembuatan Laporan">
       <button type="button" class="stepper-btn active" data-goto-step="1">
         <span class="stepper-num">01</span>
@@ -144,7 +198,7 @@
       </button>
       <button type="button" class="stepper-btn" data-goto-step="3">
         <span class="stepper-num">03</span>
-        <span class="stepper-label">Klarifikasi &amp; Scope</span>
+        <span class="stepper-label">Klarifikasi</span>
       </button>
       <button type="button" class="stepper-btn" data-goto-step="4">
         <span class="stepper-num">04</span>
@@ -155,29 +209,44 @@
         <span class="stepper-label">VisualGuard QA</span>
       </button>
     </nav>
+    <div class="stepper-progress-track" aria-hidden="true">
+      <div id="stepperProgressBar" class="stepper-progress-fill"></div>
+    </div>
 
-    <!-- STEP 1: Target Host, Prerequisite Check, Batch & Token-Saving Output Formats -->
+    <!-- STEP 1 -->
     <section class="panel-card wizard-step active-step" data-step="1" aria-labelledby="step1Heading">
       <div class="panel-header">
-        <span class="step-tag">01</span>
+        <span class="step-index">01</span>
         <div>
-          <h2 id="step1Heading">Target AI, Prasyarat Sistem &amp; Format Hemat Token</h2>
-          <p class="panel-sub">Pilih tempat eksekusi AI, jumlah laporan (1 atau batch), serta hanya format keluaran yang dibutuhkan.</p>
+          <h2 id="step1Heading">Target AI &amp; Format Keluaran</h2>
+          <p class="panel-sub">Tentukan di mana AI akan berjalan, bahasa naskah, jumlah laporan, dan format file yang dibutuhkan.</p>
         </div>
       </div>
 
-      <!-- Prerequisite Warning Box (Shown automatically if PDF engine is missing) -->
+      <!-- Contextual "Ini tahap apa sih?" Explainer -->
+      <div class="stage-explainer" data-explainer-step="1">
+        <div class="explainer-icon" aria-hidden="true">?</div>
+        <div class="explainer-content">
+          <strong class="explainer-title">Ini tahap apa sih?</strong>
+          <p class="explainer-text">Di tahap awal ini kamu memberi tahu ReDocS apakah laporan akan dikerjakan lewat <strong>CLI/Agent lokal</strong> atau <strong>Web AI (ChatGPT/Gemini/Claude)</strong>, serta memilih format hasil (Word/PDF/LaTeX) agar hemat token.</p>
+          <p class="explainer-next"><strong>Yang perlu diklik:</strong> Pilih Target Host AI → centang format yang diinginkan → klik <em>Lanjut ke Step 2</em>.</p>
+        </div>
+      </div>
+
+      <!-- Prerequisite Warning Box -->
       <div id="prereqNoticeBox" class="prereq-alert hidden" role="status"></div>
 
       <div class="controls-grid">
-        <div class="field-group">
+        <div class="field-group reveal-item" id="tourTargetHost">
           <label class="field-label">Target Host AI</label>
           <div class="segmented-toggle" role="radiogroup" aria-label="Target AI Host">
             <button type="button" class="seg-btn active" id="hostCliBtn" data-host="cli">
-              CLI / Local Agent (agy, Claude Code, Codex, Cursor)
+              <span class="seg-title">CLI / Local Agent</span>
+              <span class="seg-desc">agy, Claude Code, Codex, Cursor</span>
             </button>
             <button type="button" class="seg-btn" id="hostWebBtn" data-host="web">
-              Web AI Chat (ChatGPT, Claude.ai, Gemini Web)
+              <span class="seg-title">Web AI Chat</span>
+              <span class="seg-desc">ChatGPT, Claude.ai, Gemini Web</span>
             </button>
           </div>
           <p class="helper-note" id="hostHelperNote">
@@ -185,7 +254,7 @@
           </p>
         </div>
 
-        <div class="field-group">
+        <div class="field-group reveal-item">
           <label class="field-label" for="reportLangSelect">Bahasa Naskah &amp; Aturan Sitasi</label>
           <div class="inline-pair">
             <select id="reportLangSelect" class="studio-input">
@@ -201,7 +270,7 @@
           </div>
         </div>
 
-        <div class="field-group">
+        <div class="field-group reveal-item" id="tourOutputFormats">
           <label class="field-label">Format Keluaran (Hemat Token — Pilih Seperlunya)</label>
           <div class="checkbox-row">
             <label class="check-pill"><input type="checkbox" name="outFmt" value="docx" checked /> <span>Word (.docx)</span></label>
@@ -210,91 +279,133 @@
           </div>
         </div>
 
-        <div class="field-group">
-          <label class="field-label">Antrean Laporan (Single vs Batch Terisolasi)</label>
+        <div class="field-group reveal-item">
+          <label class="field-label">Antrean Laporan (Single atau Batch)</label>
           <div class="batch-actions">
-            <button type="button" class="action-btn ghost" id="btnPreset1">1 Laporan</button>
-            <button type="button" class="action-btn ghost" id="btnPreset3">Batch 3 Laprak Sekaligus</button>
-            <button type="button" class="action-btn secondary" id="btnAddJob">+ Tambah Slot</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="btnPreset1">1 Laporan</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="btnPreset3">Batch 3 Laprak</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAddJob">+ Tambah Slot</button>
           </div>
           <p class="helper-note" id="batchCountSummary">Aktif: 1 slot laporan terisolasi.</p>
         </div>
       </div>
 
       <div class="step-nav-footer">
-        <span></span>
-        <button type="button" class="action-btn primary" data-next-step="2">Lanjut ke Bukti &amp; Folder (Step 2) →</button>
+        <button type="button" class="btn btn-text" data-open-assistant="1">Bingung? Tanya Asisten</button>
+        <button type="button" class="btn btn-primary" id="btnStep1Next" data-next-step="2">Lanjut ke Bukti &amp; Folder →</button>
       </div>
     </section>
 
-    <!-- STEP 2: Evidence Dropzone, Native Folder/ZIP Picker & Target Output Directory -->
+    <!-- STEP 2 -->
     <section class="panel-card wizard-step hidden" data-step="2" aria-labelledby="step2Heading">
       <div class="panel-header">
-        <span class="step-tag">02</span>
+        <span class="step-index">02</span>
         <div>
-          <h2 id="step2Heading">Sumber Bukti Praktikum (Folder / ZIP) &amp; Folder Tujuan Output</h2>
-          <p class="panel-sub">Pilih folder/ZIP lokal, unggah multi-berkas (chat WhatsApp, foto osiloskop, CSV, modul, template), lalu pindai dengan 0 token LLM.</p>
+          <h2 id="step2Heading">Sumber Bukti Praktikum &amp; Folder Output</h2>
+          <p class="panel-sub">Masukkan folder/ZIP berisi foto alat ukur, CSV, chat WhatsApp, modul, atau template dosen lalu pindai tanpa menghabiskan token.</p>
         </div>
       </div>
 
-      <div class="dropzone-banner">
-        <img src="/assets/dropzone-visual-p3r.png" alt="Evidence Archive Scanner" class="dropzone-art" width="230" height="130" />
+      <div class="stage-explainer" data-explainer-step="2">
+        <div class="explainer-icon" aria-hidden="true">?</div>
+        <div class="explainer-content">
+          <strong class="explainer-title">Ini tahap apa sih?</strong>
+          <p class="explainer-text">Di sini ReDocS membaca isi folder/ZIP praktikum secara lokal (<strong>0 token AI</strong>), membuang file duplikat, dan mendeteksi apakah modul atau template dosen sudah ada.</p>
+          <p class="explainer-next"><strong>Yang perlu diklik:</strong> Klik <em>Pilih Folder / ZIP</em> (atau tarik file ke kotak unggah, atau klik <em>Isi Contoh RC</em>) → lalu klik <em>Pindai Semua Slot</em>.</p>
+        </div>
+      </div>
+
+      <div class="dropzone-banner reveal-item">
+        <img src="/assets/dropzone-visual-p3r.png" alt="Evidence Archive Scanner" class="dropzone-art" width="200" height="114" />
         <div class="dropzone-copy">
           <h3>Zero-Token Evidence Provenance Ledger</h3>
-          <p>Menyaring duplikat SHA-256 secara otomatis dan mendeteksi apabila template dosen atau modul praktikum belum tersedia.</p>
+          <p>Menyaring duplikat SHA-256 otomatis dan memverifikasi kelengkapan berkas bukti sebelum disusun menjadi Master Prompt.</p>
           <div class="batch-actions">
-            <button type="button" class="action-btn primary" id="btnScanAll">Pindai Semua Slot Laporan (0 Token)</button>
-            <button type="button" class="action-btn ghost hidden" id="btnLoadSampleData">Isi Contoh Dataset RC Circuit</button>
+            <button type="button" class="btn btn-primary" id="btnScanAll">Pindai Semua Slot (0 Token)</button>
+            <button type="button" class="btn btn-subtle hidden" id="btnLoadSampleData">Isi Contoh Dataset RC Circuit</button>
           </div>
         </div>
       </div>
 
-      <div id="jobsContainer" class="jobs-stack"></div>
+      <!-- Saved Custom Templates Manager (Calm & Compact) -->
+      <div id="customTemplateBox" class="custom-tpl-box reveal-item">
+        <div class="custom-tpl-copy">
+          <h3 id="customTplHeading">Simpan Template Sendiri (.docx)</h3>
+          <p id="customTplDesc">Simpan template .docx dosen/kampus sekali saja dengan nama singkat (mis. Lab Elektronika). Lain kali cukup pilih dari daftar Template tanpa perlu unggah berulang kali.</p>
+        </div>
+        <div class="custom-tpl-controls">
+          <input type="text" id="customTplName" class="studio-input" maxlength="60" placeholder="Nama singkat (mis. Lab Elektronika)" />
+          <input type="file" id="customTplFile" class="hidden" accept=".docx" />
+          <label for="customTplFile" id="lblPickTplFile" class="btn btn-ghost btn-sm">Pilih File .docx</label>
+          <button type="button" id="btnSaveCustomTpl" class="btn btn-subtle btn-sm">Simpan Template</button>
+        </div>
+        <div id="savedTemplatesList" class="saved-tpl-chips"></div>
+      </div>
+
+      <div id="jobsContainer" class="jobs-stack reveal-item"></div>
 
       <div class="step-nav-footer">
-        <button type="button" class="action-btn ghost" data-prev-step="1">← Kembali ke Step 1</button>
-        <button type="button" class="action-btn primary" data-next-step="3">Lanjut ke Klarifikasi &amp; Scope (Step 3) →</button>
+        <button type="button" class="btn btn-ghost" data-prev-step="1">← Kembali ke Step 1</button>
+        <button type="button" class="btn btn-primary" data-next-step="3">Lanjut ke Klarifikasi →</button>
       </div>
     </section>
 
-    <!-- STEP 3: Smart Clarification & Google Docs Scope-Lock -->
+    <!-- STEP 3 -->
     <section class="panel-card wizard-step hidden" data-step="3" aria-labelledby="step3Heading">
       <div class="panel-header">
-        <span class="step-tag">03</span>
+        <span class="step-index">03</span>
         <div>
-          <h2 id="step3Heading">Klarifikasi Cerdas (Tanpa Modul) &amp; Scope-Lock Google Docs</h2>
-          <p class="panel-sub">Jika modul praktikum belum ada, isi panduan singkat di bawah agar AI tidak menebak rumus/variabel. Kosongkan jika modul sudah lengkap.</p>
+          <h2 id="step3Heading">Klarifikasi Cerdas &amp; Scope-Lock Google Docs</h2>
+          <p class="panel-sub">Isi panduan singkat hanya bila modul praktikum belum tersedia atau kamu mengerjakan satu bab di Google Docs kelompok.</p>
         </div>
       </div>
 
-      <div id="clarificationsContainer" class="jobs-stack"></div>
+      <div class="stage-explainer" data-explainer-step="3">
+        <div class="explainer-icon" aria-hidden="true">?</div>
+        <div class="explainer-content">
+          <strong class="explainer-title">Ini tahap apa sih?</strong>
+          <p class="explainer-text">Tahap ini opsional untuk mencegah AI menebak rumus atau variabel bila modul praktikum tidak disertakan. Jika kolaborasi di Google Docs, kamu juga bisa mengunci bab tertentu (mis. <code>BAB 5</code>).</p>
+          <p class="explainer-next"><strong>Yang perlu diklik:</strong> Isi kolom jika perlu (atau biarkan kosong bila modul sudah lengkap) → klik <em>Lanjut ke RELOAD Prompt</em>.</p>
+        </div>
+      </div>
+
+      <div id="clarificationsContainer" class="jobs-stack reveal-item"></div>
 
       <div class="step-nav-footer">
-        <button type="button" class="action-btn ghost" data-prev-step="2">← Kembali ke Step 2</button>
-        <button type="button" class="action-btn primary" data-next-step="4">Lanjut ke RELOAD Master Prompt (Step 4) →</button>
+        <button type="button" class="btn btn-ghost" data-prev-step="2">← Kembali ke Step 2</button>
+        <button type="button" class="btn btn-primary" data-next-step="4">Lanjut ke RELOAD Prompt →</button>
       </div>
     </section>
 
-    <!-- STEP 4: 6-Chamber RELOAD & One-Shot Master Prompt Console -->
+    <!-- STEP 4 -->
     <section class="panel-card wizard-step reload-console hidden" data-step="4" aria-labelledby="step4Heading">
       <div class="panel-header">
-        <span class="step-tag">04</span>
+        <span class="step-index">04</span>
         <div>
-          <h2 id="step4Heading">6-Chamber RELOAD &amp; One-Shot Master Prompt</h2>
-          <p class="panel-sub">Kompilasi seluruh bukti, pilihan format, dan aturan anti-fabrikasi menjadi 1 Master Prompt siap eksekusi.</p>
+          <h2 id="step4Heading">RELOAD — One-Shot Master Prompt</h2>
+          <p class="panel-sub">Kompilasi seluruh bukti, preferensi format, dan aturan anti-fabrikasi menjadi 1 Master Prompt siap tempel ke AI Anda.</p>
         </div>
       </div>
 
-      <div class="reload-trigger-row">
+      <div class="stage-explainer" data-explainer-step="4">
+        <div class="explainer-icon" aria-hidden="true">?</div>
+        <div class="explainer-content">
+          <strong class="explainer-title">Ini tahap apa sih?</strong>
+          <p class="explainer-text">Ini tahap inti tempat ReDocS merakit seluruh data menjadi <strong>1 Master Prompt</strong> siap pakai (dan paket ZIP bila memilih mode Web AI). Kamu tinggal salin dan tempelkan ke AI untuk menghasilkan laporan.</p>
+          <p class="explainer-next"><strong>Yang perlu diklik:</strong> Klik <em>RELOAD Kompilasi</em> → centang kotak konfirmasi → klik <em>Salin Master Prompt</em>.</p>
+        </div>
+      </div>
+
+      <div class="reload-trigger-row reveal-item">
         <button type="button" class="reload-fire-btn" id="btnReloadCompile">
           <span class="fire-tag">RELOAD</span>
-          <span>KOMPILASI ONE-SHOT MASTER PROMPT</span>
+          <span>Kompilasi One-Shot Master Prompt</span>
         </button>
         <span id="compileStatusMsg" class="status-inline">Siap dikompilasi.</span>
       </div>
 
-      <!-- Second Pinned Warning Banner + Mandatory Adaptive Confirmation Checkbox -->
-      <div class="pre-copy-gate" id="preCopyGate">
+      <!-- Pre-Copy Adaptive Gate -->
+      <div class="pre-copy-gate reveal-item" id="preCopyGate">
         <p id="gateWarningText" class="gate-warning-text">
           Jangan tutup AI / CLI yang sedang aktif. ReDocS Engine hanya menyusun Master Prompt — tempelkan prompt ini ke sesi AI/CLI Anda untuk mengeksekusi pembuatan laporan.
         </p>
@@ -304,32 +415,41 @@
         </label>
       </div>
 
-      <div class="prompt-toolbar">
-        <button type="button" class="action-btn primary" id="btnCopyPrompt" disabled>Salin Master Prompt</button>
-        <a id="btnDownloadWebBundle" class="action-btn secondary hidden disabled-link" href="#" download>Unduh redocs_web_bundle.zip</a>
+      <div class="prompt-toolbar reveal-item">
+        <button type="button" class="btn btn-primary" id="btnCopyPrompt" disabled>Salin Master Prompt</button>
+        <a id="btnDownloadWebBundle" class="btn btn-subtle hidden disabled-link" href="#" download>Unduh redocs_web_bundle.zip</a>
         <span id="manifestSavedPath" class="mono-badge"></span>
       </div>
 
       <label class="sr-only" for="compiledPromptOutput">Hasil One-Shot Master Prompt</label>
-      <textarea id="compiledPromptOutput" class="prompt-textarea" rows="11" readonly placeholder="Klik 'RELOAD — KOMPILASI ONE-SHOT MASTER PROMPT' untuk membangkitkan prompt..."></textarea>
+      <textarea id="compiledPromptOutput" class="prompt-textarea reveal-item" rows="11" readonly placeholder="Klik 'RELOAD — Kompilasi One-Shot Master Prompt' untuk membangkitkan prompt..."></textarea>
 
       <div class="step-nav-footer">
-        <button type="button" class="action-btn ghost" data-prev-step="3">← Ubah Klarifikasi / Bukti</button>
-        <button type="button" class="action-btn secondary" data-next-step="5">Lanjut ke VisualGuard QA (Step 5) →</button>
+        <button type="button" class="btn btn-ghost" data-prev-step="3">← Ubah Klarifikasi / Bukti</button>
+        <button type="button" class="btn btn-subtle" data-next-step="5">Lanjut ke VisualGuard QA →</button>
       </div>
     </section>
 
-    <!-- STEP 5: Post-Run VisualGuard QA & Hygiene Viewer -->
+    <!-- STEP 5 -->
     <section class="panel-card wizard-step hidden" data-step="5" aria-labelledby="step5Heading">
       <div class="panel-header">
-        <span class="step-tag">05</span>
+        <span class="step-index">05</span>
         <div>
-          <h2 id="step5Heading">VisualGuard QA, Skor Kesiapan &amp; Pembersih Higiene</h2>
-          <p class="panel-sub">Setelah AI selesai membuat laporan, uji PDF/DOCX secara deterministik dan lihat pratinjau halaman.</p>
+          <h2 id="step5Heading">VisualGuard QA &amp; Pembersih Higiene</h2>
+          <p class="panel-sub">Setelah AI selesai menyusun laporan, audit hasil Word/PDF secara deterministik dan lihat pratinjau tiap halaman.</p>
         </div>
       </div>
 
-      <div class="qa-form-grid">
+      <div class="stage-explainer" data-explainer-step="5">
+        <div class="explainer-icon" aria-hidden="true">?</div>
+        <div class="explainer-content">
+          <strong class="explainer-title">Ini tahap apa sih?</strong>
+          <p class="explainer-text">Tahap pemeriksaan akhir setelah AI selesai menulis laporan. VisualGuard mengecek kerapian caption, larangan sitasi paragraf, metadata dokumen, dan menampilkan pratinjau halaman.</p>
+          <p class="explainer-next"><strong>Yang perlu diklik:</strong> Pastikan path file DOCX/PDF hasil terisi → klik <em>Jalankan Audit VisualGuard</em>.</p>
+        </div>
+      </div>
+
+      <div class="qa-form-grid reveal-item">
         <div>
           <label class="field-label" for="qaPdfPath">Path File PDF Hasil (opsional bila hanya Word)</label>
           <input type="text" id="qaPdfPath" class="studio-input" placeholder="Pilih atau tempel path file .pdf hasil..." />
@@ -341,33 +461,112 @@
         <div>
           <label class="field-label" for="qaTopicInput">Topik / Bidang Laporan (Opsional &amp; Anonim)</label>
           <input type="text" id="qaTopicInput" class="studio-input" placeholder="mis. Kimia Analitik / Sistem Kendali SCADA / Biologi" />
-          <p class="helper-note">Untuk data perkembangan aplikasi ReDocS • 100% Anonim (tanpa nama/isi dokumen) • Patuh Lisensi MIT.</p>
+          <p class="helper-note">100% Anonim (tanpa nama/isi dokumen) · Patuh Lisensi MIT.</p>
         </div>
       </div>
-      <div class="qa-actions">
+
+      <div class="qa-actions reveal-item">
         <label class="check-pill"><input type="checkbox" id="qaForbidCite" checked /> <span>Cek Tanpa Sitasi Paragraf</span></label>
-        <label class="check-pill"><input type="checkbox" id="qaCleanHygiene" /> <span>Bersihkan Layer A Unicode &amp; Metadata Sekalian</span></label>
-        <button type="button" class="action-btn primary" id="btnRunQa">Jalankan Audit VisualGuard</button>
-        <a id="btnShareShowcase" class="action-btn ghost hidden" href="#" target="_blank" rel="noopener noreferrer">
-          Bagikan Topik Terverifikasi ke Showcase GitHub (Opsional)
+        <label class="check-pill"><input type="checkbox" id="qaCleanHygiene" /> <span>Bersihkan Layer A Unicode &amp; Metadata</span></label>
+        <button type="button" class="btn btn-primary" id="btnRunQa">Jalankan Audit VisualGuard</button>
+        <a id="btnShareShowcase" class="btn btn-ghost hidden" href="#" target="_blank" rel="noopener noreferrer">
+          Bagikan Topik Terverifikasi ke GitHub (Opsional)
         </a>
+      </div>
+
+      <div id="qaNinetyTenBox" class="ninety-ten-box reveal-item" role="note">
+        <p id="qaNinetyTenText">
+          <strong>Cek Ulang Wajib (Aturan 90% / 10%):</strong> Proses AI &amp; ReDocS hanya dapat membantu memastikan sekitar 90% kerapian struktur, data, dan format. 10% terakhir sepenuhnya ada di tangan Anda — wajib periksa kembali isi tulisan, angka, rumus, dan kesesuaian aturan dosen sebelum dikumpulkan agar tidak ada kekeliruan yang terlewat.
+        </p>
       </div>
 
       <div id="qaResultBox" class="qa-result-box hidden"></div>
       <div id="qaPreviewGrid" class="qa-preview-grid"></div>
 
       <div class="step-nav-footer">
-        <button type="button" class="action-btn ghost" data-prev-step="4">← Kembali ke Master Prompt (Step 4)</button>
-        <button type="button" class="action-btn ghost" data-prev-step="1">↺ Mulai / Ubah dari Step 1</button>
+        <button type="button" class="btn btn-ghost" data-prev-step="4">← Kembali ke Master Prompt</button>
+        <button type="button" class="btn btn-subtle" data-prev-step="1">↺ Mulai dari Step 1</button>
       </div>
     </section>
   </main>
 
+  <!-- Floating Interactive Radnabot Mascot Dock & Pop-up Helper Drawer -->
+  <div class="assistant-dock" id="radnabotDock">
+    <div id="assistantDrawer" class="assistant-drawer hidden" role="dialog" aria-label="Radnabot — Asisten Panduan ReDocS">
+      <div class="assistant-drawer-head">
+        <div class="radnabot-drawer-title">
+          <svg class="radnabot-mini-svg" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+            <rect x="7" y="12" width="34" height="26" rx="11" fill="#0b1f47" stroke="#38e8ff" stroke-width="2.2"/>
+            <rect x="13" y="18" width="22" height="12" rx="6" fill="#050c1a"/>
+            <circle cx="19.5" cy="24" r="2.6" fill="#38e8ff"/>
+            <circle cx="28.5" cy="24" r="2.6" fill="#38e8ff"/>
+            <line x1="24" y1="12" x2="24" y2="6" stroke="#38e8ff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="24" cy="5" r="2.5" fill="#38e8ff"/>
+          </svg>
+          <div>
+            <span class="eyebrow">RADNABOT · ASISTEN PANDUAN</span>
+            <h3 id="assistantStageHeading">Tahap 01 · Target &amp; Format</h3>
+          </div>
+        </div>
+        <button type="button" id="btnCloseAssistant" class="icon-close-btn" aria-label="Tutup Radnabot">✕</button>
+      </div>
+      <p id="assistantStageDesc" class="assistant-desc"></p>
+      <div class="assistant-checklist-wrap">
+        <p id="assistantSubhead" class="assistant-subhead">Klik item di bawah untuk menyorot tombolnya di layar:</p>
+        <ul id="assistantChecklist" class="assistant-checklist"></ul>
+      </div>
+      <div id="assistantAndroidBox" class="assistant-android-box">
+        <strong id="assistantAndroidTitle">Buka di HP Android (Satu Wi-Fi):</strong>
+        <code id="assistantAndroidUrl">http://127.0.0.1:8765</code>
+        <span id="assistantAndroidHint">Jalankan mode <code>--lan</code> / <code>launch_engine_android.bat</code>, buka URL di Chrome Android → Add to Home Screen.</span>
+      </div>
+      <div class="assistant-drawer-actions">
+        <button type="button" id="btnTourCurrentStep" class="btn btn-subtle btn-sm">Panduan Tahap Ini</button>
+        <button type="button" id="btnStartSpotlightTour" class="btn btn-primary btn-sm">Tur Lengkap (1–5)</button>
+        <button type="button" id="btnReplayWelcomeFromAssistant" class="btn btn-ghost btn-sm">Ulangi Sambutan</button>
+      </div>
+    </div>
+
+    <!-- Live Floating Speech Bubble from Radnabot -->
+    <div id="radnabotBubble" class="radnabot-bubble" role="status" aria-live="polite">
+      <button type="button" id="radnabotBubbleText" class="radnabot-bubble-btn">
+        Hai! Aku <strong>Radnabot</strong> — pilih CLI atau Web AI dulu ya!
+      </button>
+      <button type="button" id="btnDismissBubble" class="radnabot-bubble-close" aria-label="Sembunyikan balon pesan">×</button>
+    </div>
+
+    <!-- Floating Mascot Bot Trigger (Desktop & Android Mobile) -->
+    <button type="button" id="assistantFab" class="assistant-fab radnabot-fab" aria-expanded="false" aria-controls="assistantDrawer" aria-label="Buka Radnabot Asisten Panduan">
+      <span class="radnabot-avatar" aria-hidden="true">
+        <svg class="radnabot-svg" viewBox="0 0 56 56" width="38" height="38">
+          <defs>
+            <linearGradient id="rbBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1746a2"/>
+              <stop offset="100%" stop-color="#081838"/>
+            </linearGradient>
+          </defs>
+          <line x1="28" y1="13" x2="28" y2="6" stroke="#38e8ff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="28" cy="5.5" r="3" fill="#38e8ff"/>
+          <rect x="7" y="13" width="42" height="31" rx="14" fill="url(#rbBody)" stroke="#38e8ff" stroke-width="2"/>
+          <rect x="13.5" y="20" width="29" height="15" rx="7.5" fill="#040b18"/>
+          <circle class="rb-eye" cx="22.5" cy="27.5" r="3.1" fill="#38e8ff"/>
+          <circle class="rb-eye" cx="33.5" cy="27.5" r="3.1" fill="#38e8ff"/>
+          <path d="M24.5 32.2 Q28 34.4 31.5 32.2" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="18" y="46" width="20" height="3.2" rx="1.6" fill="#38e8ff" opacity="0.45"/>
+        </svg>
+      </span>
+      <span class="radnabot-fab-meta">
+        <strong id="lblAssistantFab">Radnabot</strong>
+        <span id="lblAssistantSub">Panduan</span>
+      </span>
+    </button>
+  </div>
+
   <footer class="container studio-footer">
-    <span>ReportDocSkill (ReDocS) v1.2.0 — MIT License</span>
-    <div style="display:flex; gap:1rem; align-items:center;">
-      <button type="button" id="btnReplayWelcome" class="mini-btn">Ulangi Sambutan Awal</button>
-      <span>Original Sci-Fi Glass Studio UI • Zero-Fabrication Academic Engine</span>
+    <span>Report Document Skill (ReDocS) v1.2.1 · MIT License</span>
+    <div class="footer-right">
+      <button type="button" id="btnReplayWelcome" class="btn btn-text btn-sm">Ulangi Sambutan Awal</button>
+      <span>Zero-Fabrication Academic Engine</span>
     </div>
   </footer>
 

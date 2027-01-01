@@ -21,9 +21,13 @@ def engine_static_dir() -> Path:
     return get_resource_root() / "engine" / "static"
 
 
+def redocs_skill_dir() -> Path:
+    return get_resource_root() / "skills" / "redocs"
+
+
 def redocs_scripts_dir() -> Path:
-    return get_resource_root() / "skills" / "redocs" / "scripts"
+    return redocs_skill_dir() / "scripts"
 
 
 def redocs_assets_dir() -> Path:
-    return get_resource_root() / "skills" / "redocs" / "assets"
+    return redocs_skill_dir() / "assets"

@@ -1,6 +1,6 @@
 # Acknowledgments, Credits & Open-Source Ethics
 
-`ReportDocSkill` (**`ReDocS`**) is written from scratch under the [MIT License](./LICENSE). Every script, role specification, and template inside this repository is original to `ReDocS`.
+**Report Document Skill (`ReDocS`)** is written from scratch under the [MIT License](./LICENSE). Every script, role specification, and template inside this repository is original to `ReDocS`.
 
 In the spirit of transparent open-source ethics, we gratefully acknowledge the open standards, community projects, and libraries that inspired `ReDocS`'s architecture or power its runtime:
 

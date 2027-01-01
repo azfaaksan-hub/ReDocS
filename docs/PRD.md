@@ -1,15 +1,15 @@
-# Product Requirements Document (PRD) — ReportDocSkill (`ReDocS`)
+# Product Requirements Document (PRD) — Report Document Skill (`ReDocS`)
 
 > **[🇮🇩 Baca PRD dalam Bahasa Indonesia](./PRD.id.md)**
 
 | Field | Value |
 | :--- | :--- |
-| **Product Name** | **ReportDocSkill (`ReDocS`)** |
-| **Version** | `1.0.0` |
+| **Product Name** | **Report Document Skill (`ReDocS`)** |
+| **Version** | `1.2.1` |
 | **Category** | Open-Source AI Agent Skill (`agentskills.io` Standard) |
 | **Author** | Muhammad Azfa Al Aksan Munandar (`azfaaksan-hub`) |
 | **License** | MIT License |
-| **Supported Hosts** | Google Antigravity (`agy`), Claude Code, OpenAI Codex CLI, Cursor, Gemini CLI |
+| **Supported Hosts** | Web AI (ChatGPT, Claude.ai, Gemini Web), Android Mobile PWA (`--lan`), Google Antigravity (`agy`), Claude Code, OpenAI Codex CLI, Cursor, Gemini CLI |
 
 ---
 
@@ -22,7 +22,7 @@ Students, researchers, and engineering interns routinely spend hours formatting 
 4. **Collaborator Overwrites in Google Docs:** Editing one chapter in a shared group report risks overwriting teammates' work in other chapters.
 5. **Robotic Prose & Dirty Container Metadata:** Formulaic AI transitions, em-dash overuse, invisible Unicode characters, and leftover metadata.
 
-**`ReDocS` (`ReportDocSkill`)** solves all five problems inside a **single, self-contained, zero-bloat Agent Skill repository** with 6 bilingual specialist roles, deterministic Python verification gates, smart fallback interviews when materials are missing, and cross-platform DOCX/PDF/Google Docs output.
+**`ReDocS` (`Report Document Skill`)** solves all five problems inside a **single, self-contained, zero-bloat Agent Skill repository** with 6 bilingual specialist roles, deterministic Python verification gates, smart fallback interviews when materials are missing, and cross-platform DOCX/PDF/Google Docs output.
 
 ---
 

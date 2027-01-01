@@ -1,13 +1,16 @@
 """FastAPI application factory for Companion ReDocS Engine App (v1.2.0)."""
 from __future__ import annotations
 
+import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import threading
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -115,14 +118,42 @@ def create_app(
     ws_dir.mkdir(parents=True, exist_ok=True)
     renders_root = ws_dir / "renders"
     renders_root.mkdir(parents=True, exist_ok=True)
+    custom_tpl_dir = ((profile_path.parent if profile_path else setup_mod.CONFIG_DIR) / "templates").resolve()
+    custom_tpl_dir.mkdir(parents=True, exist_ok=True)
+    tpl_registry_file = custom_tpl_dir / "registry.json"
+
+    builtin_templates = [
+        {"id": "academic-standard", "name": "Academic Standard (TNR 12pt)"},
+        {"id": "compact-engineering", "name": "Compact Engineering (Arial 10pt)"},
+        {"id": "kti-paper", "name": "KTI Paper (IMRAD)"},
+        {"id": "prelab-worksheet", "name": "Pre-Lab Worksheet (Tabel Kosong)"},
+    ]
+
+    def _load_custom_templates() -> list[dict]:
+        if not tpl_registry_file.exists():
+            return []
+        try:
+            items = json.loads(tpl_registry_file.read_text(encoding="utf-8"))
+            return [
+                it
+                for it in items
+                if isinstance(it, dict)
+                and it.get("slug")
+                and (custom_tpl_dir / f"{it['slug']}.docx").is_file()
+            ]
+        except Exception:
+            return []
+
+    def _save_custom_templates(items: list[dict]) -> None:
+        tpl_registry_file.write_text(json.dumps(items, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     assets_dir = engine_assets_dir()
     static_dir = engine_static_dir()
 
     app = FastAPI(
-        title="ReDocS Engine App",
-        version="1.2.0",
-        description="Zero-token local evidence scanner & One-Shot Master Prompt compiler for ReportDocSkill (ReDocS).",
+        title="Report Document Skill (ReDocS) Engine",
+        version="1.2.1",
+        description="Zero-token local evidence scanner & One-Shot Master Prompt compiler for Report Document Skill (ReDocS).",
     )
 
     if assets_dir.exists():
@@ -138,6 +169,20 @@ def create_app(
             raise HTTPException(status_code=404, detail="Engine UI static/index.html not found.")
         return HTMLResponse(index_html.read_text(encoding="utf-8"))
 
+    @app.get("/manifest.json")
+    def pwa_manifest() -> FileResponse:
+        manifest_file = static_dir / "manifest.json"
+        if not manifest_file.exists():
+            raise HTTPException(status_code=404, detail="PWA manifest.json not found.")
+        return FileResponse(str(manifest_file), media_type="application/manifest+json")
+
+    @app.get("/sw.js")
+    def pwa_service_worker() -> FileResponse:
+        sw_file = static_dir / "sw.js"
+        if not sw_file.exists():
+            raise HTTPException(status_code=404, detail="PWA sw.js not found.")
+        return FileResponse(str(sw_file), media_type="application/javascript")
+
     @app.get("/api/health")
     def health() -> dict:
         env = setup_mod.detect_environment(profile_path)
@@ -145,10 +190,22 @@ def create_app(
         pref_pdf = env["pdf_engine"]["preferred"]
         sample_dir = get_resource_root() / "examples" / "sample-rc-circuit" / "data"
         has_sample = sample_dir.is_dir()
+        lan_ip = "127.0.0.1"
+        try:
+            import socket
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as _s:
+                _s.connect(("10.255.255.255", 1))
+                _cand = _s.getsockname()[0]
+                if _cand and not _cand.startswith("127."):
+                    lan_ip = _cand
+        except Exception:
+            pass
         return {
             "status": "ok",
             "app": "redocs-engine",
-            "version": "1.2.0",
+            "title": "Report Document Skill (ReDocS) Engine",
+            "version": "1.2.1",
+            "lan_ip": lan_ip,
             "pdf_engine": pref_pdf,
             "packages": env["packages"],
             "onboarding_completed": bool(prof.get("onboarding_completed", False)),
@@ -282,10 +339,62 @@ def create_app(
             shutil.rmtree(stage_dir, ignore_errors=True)
             raise HTTPException(status_code=400, detail=f"Invalid or unsafe archive uploaded: {exc}") from exc
 
+    @app.get("/api/templates")
+    def api_list_templates() -> dict:
+        return {"builtin": builtin_templates, "custom": _load_custom_templates()}
+
+    @app.post("/api/templates/upload")
+    async def api_upload_template(
+        name: str = Form(...),
+        file: UploadFile = File(...),
+    ) -> dict:
+        clean_name = re.sub(r"\s+", " ", (name or "").strip())[:60]
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Template short name is required.")
+        orig_filename = Path(file.filename or "").name
+        if not orig_filename.lower().endswith(".docx"):
+            raise HTTPException(status_code=400, detail="Only valid Word (.docx) template files are supported.")
+        raw = await file.read()
+        if not raw or len(raw) > 25 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="Template file must be non-empty and under 25 MB.")
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw), "r") as zf_chk:
+                if "word/document.xml" not in zf_chk.namelist():
+                    raise ValueError("Missing word/document.xml inside .docx container.")
+        except (zipfile.BadZipFile, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid .docx template file: {exc}") from exc
+
+        slug = re.sub(r"[^a-z0-9_-]+", "-", clean_name.lower()).strip("-") or "custom-template"
+        dst = custom_tpl_dir / f"{slug}.docx"
+        dst.write_bytes(raw)
+        entry = {
+            "id": f"custom:{slug}",
+            "slug": slug,
+            "name": clean_name,
+            "filename": dst.name,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        existing = [it for it in _load_custom_templates() if it.get("slug") != slug]
+        existing.append(entry)
+        _save_custom_templates(existing)
+        return {"status": "saved", "template": entry, "custom": existing}
+
+    @app.delete("/api/templates/{slug}")
+    def api_delete_template(slug: str) -> dict:
+        clean_slug = re.sub(r"[^a-z0-9_-]+", "-", (slug or "").strip().lower()).strip("-")
+        existing = _load_custom_templates()
+        remaining = [it for it in existing if it.get("slug") != clean_slug]
+        target_file = custom_tpl_dir / f"{clean_slug}.docx"
+        if len(remaining) == len(existing) and not target_file.exists():
+            raise HTTPException(status_code=404, detail=f"Custom template not found: {clean_slug}")
+        target_file.unlink(missing_ok=True)
+        _save_custom_templates(remaining)
+        return {"status": "deleted", "slug": clean_slug, "custom": remaining}
+
     @app.post("/api/jobs/compile-prompt")
     def api_compile_prompt(req: CompilePromptRequest) -> dict:
         try:
-            return compile_master_prompt(req, ws_dir)
+            return compile_master_prompt(req, ws_dir, custom_templates_dir=custom_tpl_dir)
         except (ValueError, FileNotFoundError, zipfile.BadZipFile) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
