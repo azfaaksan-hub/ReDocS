@@ -148,7 +148,7 @@ def main() -> None:
     port = find_available_port(bind_host, start_port=args.port, max_tries=21)
     local_url = f"http://{local_host}:{port}"
     if sys.stdout is not None:
-        print(f"=== Report Document Skill (ReDocS) Engine v1.2.3 -> {local_url} ===")
+        print(f"=== Report Document Skill (ReDocS) Engine v1.3.0 -> {local_url} ===")
         if args.lan or bind_host == "0.0.0.0":
             lan_ip = detect_lan_ip()
             print(f"=== Android / Mobile PWA (Same Wi-Fi) -> http://{lan_ip}:{port} (Chrome -> Add to Home Screen) ===")

@@ -4,6 +4,18 @@ All notable changes and GitHub Release announcements for **Report Document Skill
 
 ---
 
+## [v1.3.0] — Cinematic `00 · Mission Briefing Hub`, Dual-Device Navigation, Live Mission Bar, 3D Reactive `Radnabot` & Python 3.10–3.14+ Support
+
+- **`00 · Mission Briefing Hub` Portal Experience:** Added an editorial Midnight-Cobalt & Electric Cyan opening hub (`studio-hero-keyart.png`) with 3 interactive Quick-Route cards (**Web AI Chat**, **Android Wi-Fi PWA** with live LAN URL readout, and **CLI Local Agent**), 1-click primary launch CTA, guided Radnabot launch, and a clickable **5-Mission Dossier Milestone Strip**.
+- **Dual-Device Navigation (Desktop Vertical Rail + Android Bottom Thumb Bar):**
+  - **Desktop (`>= 960px`):** Sticky left **Vertical Chapter Rail** (`00 Briefing Hub` → `05 VisualGuard QA`) with live active (`●`) and completed (`✓`) stage indicators.
+  - **Android / Mobile (`<= 720px`):** Sticky **Bottom Thumb Navigation Bar** (`safe-area-inset-bottom` aware) with floating `Radnabot` positioned cleanly above the bottom bar.
+- **Progressive Technical Guidance (`Live Mission Bar` & Collapsible Dossier Drawers):** Added per-stage required-action pills (`stage-dossier-card.png`) that transition dynamically from pending to `✓` green and highlight the **Continue** CTA once ready, while tucking advanced settings (*Saved Custom Templates* & *Formula/Google Docs Scope-Lock*) into clean `<details class="dossier-drawer">` drawers.
+- **3D Reactive `Radnabot` Companion (`radnabot-mascot.png`):** Upgraded `Radnabot` with a 3D portrait avatar and real-time `getRadnabotReactiveCue()` dialogue reacting to live user state (route selection, unscanned vs scanned file counts, lecturer notes, RELOAD confirmation/copying, and the **90% / 10% Final Check Rule**) across `ID / EN`.
+- **Full Python `3.10`–Latest (`3.14+`) Compatibility:** Added multi-version CI matrix (`3.10`–`3.14`), PEP 668 auto-`.venv` bootstrap in `setup/setup.sh`, and `python` / `py -3` auto-detection in `setup/setup.ps1` & Windows `.bat` launchers.
+
+---
+
 ## [v1.2.3] — Hotfix: Windows `.exe` Bundling (`python-docx`, `lxml`, `PyMuPDF`) & CI Smoke Test
 
 - **Fixed Frozen `.exe` Crash (`ModuleNotFoundError: No module named 'docx'`):** Added `--paths skills/redocs/scripts`, `--collect-data docx`, and explicit `--hidden-import` entries (`docx`, `lxml`, `lxml.etree`, `fitz`, `PIL`, `tkinter.filedialog`, and all `redocs_*` modules) to `engine/build_exe.py` so the Windows `--onedir` installer and portable `.zip` bundle every runtime dependency cleanly.

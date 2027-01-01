@@ -829,11 +829,15 @@ def main() -> None:
     picked_port = run_engine.find_available_port("127.0.0.1", start_port=18765, max_tries=10)
     assert 18765 <= picked_port < 18775
 
-    # UI Wizard, Rebranding, Pop-up Tour Assistant & Android PWA/LAN DOM contract
+    # UI Wizard, Rebranding, Mission Briefing Hub, Dual Nav, Radnabot Mascot & Android PWA/LAN DOM contract
     wiz_html = client_wiz.get("/").text
     assert "Report Document Skill" in wiz_html, "Missing 'Report Document Skill' rebranding in UI HTML"
     for required_dom in (
         'id="welcomeOverlay"',
+        'id="missionBriefingHub"',
+        'id="verticalStageRail"',
+        'id="mobileBottomNav"',
+        'id="liveMissionBar"',
         'id="wizardStepper"',
         'id="assistantFab"',
         'id="radnabotBubble"',
@@ -841,6 +845,14 @@ def main() -> None:
         'id="assistantDrawer"',
         'id="assistantTourOverlay"',
         'class="stage-explainer"',
+        'class="dossier-drawer"',
+        'id="customTemplateBox"',
+        'id="qaNinetyTenBox"',
+        'reload-chamber-p3r.png',
+        'dropzone-visual-p3r.png',
+        'studio-hero-keyart.png',
+        'radnabot-mascot.png',
+        'stage-dossier-card.png',
         'data-explainer-step="1"',
         'data-explainer-step="5"',
         'rel="manifest"',
@@ -850,7 +862,22 @@ def main() -> None:
         'data-step="4"',
         'data-step="5"',
     ):
-        assert required_dom in wiz_html, f"Missing interactive wizard/assistant DOM contract: {required_dom}"
+        assert required_dom in wiz_html, f"Missing interactive wizard/portal DOM contract: {required_dom}"
+
+    for asset_name in (
+        "emblem-redocs-p3r.png",
+        "reload-chamber-p3r.png",
+        "dropzone-visual-p3r.png",
+        "studio-hero-keyart.png",
+        "radnabot-mascot.png",
+        "stage-dossier-card.png",
+    ):
+        r_asset = client_wiz.get(f"/assets/{asset_name}")
+        assert r_asset.status_code == 200 and len(r_asset.content) > 512, f"Asset route failed: /assets/{asset_name}"
+
+    app_js_txt = client_wiz.get("/static/app.js").text
+    for required_js in ("getRadnabotReactiveCue", "missionBriefingHub", "liveMissionBar"):
+        assert required_js in app_js_txt, f"Missing reactive portal JS contract in app.js: {required_js}"
 
     # Android PWA manifest & Service Worker endpoints + LAN IP helper
     for manifest_route in ("/static/manifest.json", "/manifest.json"):
