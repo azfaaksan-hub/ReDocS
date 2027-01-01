@@ -5,7 +5,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Product Name** | **Report Document Skill (`ReDocS`)** |
-| **Version** | `1.2.1` |
+| **Version** | `1.2.2` |
 | **Category** | Open-Source AI Agent Skill (`agentskills.io` Standard) |
 | **Author** | Muhammad Azfa Al Aksan Munandar (`azfaaksan-hub`) |
 | **License** | MIT License |

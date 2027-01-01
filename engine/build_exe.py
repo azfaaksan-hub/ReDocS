@@ -16,7 +16,7 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PNG = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.png"
 DEFAULT_ICO = REPO_ROOT / "engine" / "assets" / "emblem-redocs-p3r.ico"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 
 
 def convert_png_to_ico(png_path: Path = DEFAULT_PNG, ico_out: Path = DEFAULT_ICO) -> Path:

@@ -8,6 +8,7 @@
 
 [![English](https://img.shields.io/badge/Docs-English-2563EB?style=for-the-badge)](./README.md)
 [![Bahasa Indonesia](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-DC2626?style=for-the-badge)](./README.id.md)
+[![Python & CLI Guide](https://img.shields.io/badge/Setup-Python%20%26%20CLI%20Guide-10B981?style=for-the-badge)](./docs/TUTORIAL_SETUP.md)
 [![Changelog](https://img.shields.io/badge/Release-Changelog-0EA5E9?style=for-the-badge)](./CHANGELOG.md)
 [![PRD](https://img.shields.io/badge/Spec-PRD-0F766E?style=for-the-badge)](./docs/PRD.md)
 [![Roadmap](https://img.shields.io/badge/Plan-Roadmap-7C3AED?style=for-the-badge)](./docs/ROADMAP.md)
@@ -37,9 +38,9 @@ Battle-tested across **15+ real engineering & scientific deliverables** (Nuclear
 
 ---
 
-## What's New in `v1.2.1`
+## What's New in `v1.2.2`
 
-- **Official Rebranding:** Full product name unified as **Report Document Skill (`ReDocS`)**.
+- **Official Rebranding & Floating Mascot `Radnabot`:** Unified product name as **Report Document Skill (`ReDocS`)** with **Radnabot** — an interactive floating Midnight-Cobalt mascot bot on both Desktop and Android that gives per-stage hints, highlights buttons, and guides the 9-step Spotlight Pop-up Tour.
 - **Apple-Fluid Interactive Studio + Calm Midnight-Cobalt Theme:** Focused single-stage wizard (`01` → `05`) with smooth directional transitions, sliding progress bar, WCAG AA typography, and full bilingual `ID / EN` live switching.
 - **Spotlight Pop-up Guide Tour & Contextual Stage Assistant:** First-time welcome screen, per-stage *"What is this stage?"* explainers, floating **Guide Assistant** checklist that highlights exact buttons on screen, and a 9-step interactive pop-up coachmark tour.
 - **Zero-Install Web AI Bundle:** `redocs_web_bundle.zip` now automatically embeds `SKILL.md`, `prose-hygiene.md`, `.docx` templates, and optimized evidence (`0` local paths) so ChatGPT, Claude.ai, and Gemini Web run the full ReDocS workflow out of the box.
@@ -140,6 +141,12 @@ bash setup/setup.sh
 ```
 
 ### Prerequisites (For Source / Local CLI Execution)
+> **New to Python or AI CLI?** Follow our 2-minute illustrated guide: **[Beginner Python & AI CLI Setup Guide](./docs/TUTORIAL_SETUP.md)**!
+
+![How to Install Python in 3 Simple Steps](./docs/images/tutorial-install-python.png)
+
+![Optional: Install an AI CLI Agent in 3 Steps](./docs/images/tutorial-install-cli.png)
+
 - **Required:** Python `3.10+` (`python-docx`, `PyMuPDF`, `matplotlib`, `Pillow`, `numpy`, `fastapi`, `uvicorn` — installed automatically by setup script).
 - **Recommended (for local `.docx` → `.pdf`):** Any one of **LibreOffice** (`soffice`, free cross-platform), **WordCraft CLI**, or Microsoft Word (`docx2pdf`). If absent, ReDocS automatically adapts to Word (`.docx`) mode without errors.
 - **Optional:** `ffmpeg` (for extracting still frames from lab videos) and Google Cloud Desktop OAuth `credentials.json` (for Mode B live Google Docs push).
@@ -194,10 +201,11 @@ ReDocS/
 ├── launch_engine_android.bat         # 1-click Windows + Android Wi-Fi PWA launcher (--lan)
 ├── .claude-plugin/plugin.json        # Cross-agent plugin manifest
 ├── docs/
-│   ├── images/                       # Visual banner, 5-stage studio & 3-platform setup tutorials
+│   ├── images/                       # Visual banner, 5-stage studio, 3-platform & Python/CLI tutorials
+│   ├── TUTORIAL_SETUP.md / .id.md    # Beginner illustrated Python & AI CLI setup guides (EN & ID)
 │   ├── PRD.md / PRD.id.md            # Product Requirements Document (EN & ID)
-│   ├── ROADMAP.md                    # Product evolution roadmap (v1.0 -> v1.2.1+)
-│   └── BENCHMARK_AND_EVALS.md        # Automated 15/15 verification report
+│   ├── ROADMAP.md                    # Product evolution roadmap (v1.0 -> v1.2.2+)
+│   └── BENCHMARK_AND_EVALS.md        # Automated 16/16 verification report
 ├── engine/                           # Report Document Skill (ReDocS) Interactive Studio
 │   ├── app.py / compiler.py          # FastAPI routes, PWA endpoints, self-contained Web ZIP bundler
 │   ├── run_engine.py / build_exe.py  # Smart port guard, --lan Android host & Inno Setup builder

@@ -49,7 +49,7 @@ This roadmap defines the phased evolution of **Report Document Skill (`ReDocS`)*
 
 ---
 
-## v1.2.1 — Rebranding, Apple-Fluid Interactive Studio, Guide Assistant, Self-Contained Web AI Bundle & Android PWA *(Current Release — 15/15 Evals Passing)*
+## v1.2.2 — Rebranding, `Radnabot` Guide Mascot, Custom Templates, Lecturer Notes, 90/10 Rule, Android PWA & Hygiene v0.7+ *(Current Release — 16/16 Evals Passing)*
 
 1. **Official Rebranding to Report Document Skill (`ReDocS`)**
    - Unified product identity across READMEs, PRDs, Windows Installer, plugin manifests, and visual studio banners while keeping `azfaaksan-hub/ReDocS` and `redocs` CLI identifiers intact.

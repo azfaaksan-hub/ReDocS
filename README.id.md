@@ -8,6 +8,7 @@
 
 [![Bahasa Indonesia](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-DC2626?style=for-the-badge)](./README.id.md)
 [![English](https://img.shields.io/badge/Docs-English-2563EB?style=for-the-badge)](./README.md)
+[![Tutorial Python & CLI](https://img.shields.io/badge/Tutorial-Install%20Python%20%26%20CLI-10B981?style=for-the-badge)](./docs/TUTORIAL_SETUP.id.md)
 [![Changelog](https://img.shields.io/badge/Rilis-Changelog-0EA5E9?style=for-the-badge)](./CHANGELOG.md)
 [![PRD ID](https://img.shields.io/badge/Spesifikasi-PRD%20ID-0F766E?style=for-the-badge)](./docs/PRD.id.md)
 [![Roadmap](https://img.shields.io/badge/Peta%20Jalan-Roadmap-7C3AED?style=for-the-badge)](./docs/ROADMAP.md)
@@ -37,9 +38,9 @@ Dirancang dari pengalaman menyusun **15+ dokumen teknik & ilmiah nyata** (Elektr
 
 ---
 
-## Pembaruan Utama di `v1.2.1`
+## Pembaruan Utama di `v1.2.2`
 
-- **Rebranding Resmi:** Nama lengkap disatukan menjadi **Report Document Skill (`ReDocS`)**.
+- **Rebranding Resmi & Maskot Melayang `Radnabot`:** Nama lengkap disatukan menjadi **Report Document Skill (`ReDocS`)** dilengkapi maskot bot melayang **Radnabot** (Desktop & HP Android) yang memberi balon arahan tiap tahap, menyorot tombol yang perlu diklik, dan memandu Tur Pop-up 9 langkah.
 - **Desain Interactive Studio Ala Apple Motion + Tema Midnight-Cobalt Tenang:** Fokus **1 tahap per layar (`01` → `05`)** yang bebas diklik bolak-balik, *sliding progress bar* halus, kontras bersih anti-rame, dan tombol bahasa **`ID / EN`** yang menyinkronkan seluruh penjelasan secara *real-time*.
 - **Tur Pop-up Spotlight & Asisten Panduan Interaktif:** Sambutan khusus pengguna baru, kotak penjelasan ***"Ini tahap apa sih?"*** di setiap tahap, tombol mengambang **Asisten Panduan** untuk menyorot elemen yang harus diklik, serta tur pop-up 9 langkah dari Step 1 hingga Step 5.
 - **Paket Web AI Mandiri (Tanpa Perlu Install Plugin):** File `redocs_web_bundle.zip` kini otomatis menyertakan `SKILL.md`, `prose-hygiene.md`, template `.docx`, dan berkas bukti tanpa membocorkan path komputer lokal.
@@ -139,7 +140,13 @@ bash setup/setup.sh
 ./launch_engine.sh                   # Tambahkan --lan untuk akses PWA dari HP Android satu Wi-Fi
 ```
 
-### Persyaratan Sistem (Untuk Eksekusi Source / CLI Lokal)
+### Persyaratan Sistem & Tutorial Install Python / CLI (Untuk Source / CLI Lokal)
+> **Baru pertama kali install Python atau AI CLI?** Ikuti panduan bergambar 2 menit kami: **[Panduan Pemula: Cara Install Python & AI CLI](./docs/TUTORIAL_SETUP.id.md)**!
+
+![Cara Install Python dalam 3 Langkah Simpel](./docs/images/tutorial-install-python.png)
+
+![Opsional: Cara Install AI CLI Agent dalam 3 Langkah](./docs/images/tutorial-install-cli.png)
+
 - **Wajib:** Python `3.10+` (seluruh paket di `setup/requirements.txt` dipasang otomatis oleh skrip setup).
 - **Disarankan (untuk konversi `.pdf` lokal):** Salah satu dari **LibreOffice** (`soffice`, gratis lintas OS), **WordCraft CLI**, atau Microsoft Word (`docx2pdf`). Bila belum ada, aplikasi otomatis menyesuaikan ke mode Word (`.docx`) tanpa error.
 - **Opsional:** `ffmpeg` (ekstrak foto dari video praktikum) dan `credentials.json` OAuth Google Cloud (khusus Mode B *live push* Google Docs).

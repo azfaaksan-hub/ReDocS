@@ -5,7 +5,7 @@
 | Informasi | Nilai |
 | :--- | :--- |
 | **Nama Produk** | **Report Document Skill (`ReDocS`)** |
-| **Versi** | `1.2.1` |
+| **Versi** | `1.2.2` |
 | **Kategori** | AI Agent Skill Open-Source (Standar `agentskills.io`) |
 | **Pembuat** | Muhammad Azfa Al Aksan Munandar (`azfaaksan-hub`) |
 | **Lisensi** | MIT License |

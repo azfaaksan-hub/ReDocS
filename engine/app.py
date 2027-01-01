@@ -152,7 +152,7 @@ def create_app(
 
     app = FastAPI(
         title="Report Document Skill (ReDocS) Engine",
-        version="1.2.1",
+        version="1.2.2",
         description="Zero-token local evidence scanner & One-Shot Master Prompt compiler for Report Document Skill (ReDocS).",
     )
 
@@ -204,7 +204,7 @@ def create_app(
             "status": "ok",
             "app": "redocs-engine",
             "title": "Report Document Skill (ReDocS) Engine",
-            "version": "1.2.1",
+            "version": "1.2.2",
             "lan_ip": lan_ip,
             "pdf_engine": pref_pdf,
             "packages": env["packages"],

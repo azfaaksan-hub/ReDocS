@@ -4,9 +4,11 @@ All notable changes and GitHub Release announcements for **Report Document Skill
 
 ---
 
-## [v1.2.1] — Rebranding, Apple-Fluid Interactive Studio, Guide Assistant, Web AI Self-Contained Bundle & Android PWA
+## [v1.2.2] — Floating `Radnabot` Mascot, Beginner Python & AI CLI Illustrated Guides, Custom Templates, Lecturer Notes, 90/10 Rule & Hygiene v0.7+
 
 ### Highlights (For GitHub Release Announcement)
+- **Floating Interactive Mascot (`Radnabot`):** Added an animated Midnight-Cobalt & Electric Cyan floating assistant bot (`Radnabot`) on both Desktop and Android PWA with contextual per-stage speech bubbles, button highlighters, and a 9-step Spotlight Pop-up Tour.
+- **Illustrated Beginner Python & AI CLI Tutorials:** Added [docs/TUTORIAL_SETUP.id.md](./docs/TUTORIAL_SETUP.id.md) & [docs/TUTORIAL_SETUP.md](./docs/TUTORIAL_SETUP.md) plus new visual infographics (`tutorial-install-python.png` & `tutorial-install-cli.png`) covering Windows/macOS/Linux Python installation, `Add to PATH`, Node.js/AI CLI setup, and common beginner fixes.
 - **Rebranded Full Name:** Unified across documentation, desktop installer, plugin manifests, and UI as **Report Document Skill (`ReDocS`)** while preserving `azfaaksan-hub/ReDocS` URLs and `redocs` CLI compatibility.
 - **Calm Apple-Fluid Studio Redesign (Midnight-Cobalt Theme):**
   - Eliminated visual clutter and duplicate navigation bars in favor of a focused **5-Stage Single-Step Interactive Wizard (`01` → `05`)** with smooth directional spring transitions, a sliding progress bar, WCAG AA typography, and instant live **`ID / EN`** bilingual switching.
