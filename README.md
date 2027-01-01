@@ -8,7 +8,9 @@
 
 [![English](https://img.shields.io/badge/Docs-English-2563EB?style=for-the-badge)](./README.md)
 [![Bahasa Indonesia](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-DC2626?style=for-the-badge)](./README.id.md)
-[![Python & CLI Guide](https://img.shields.io/badge/Setup-Python%20%26%20CLI%20Guide-10B981?style=for-the-badge)](./docs/TUTORIAL_SETUP.md)
+[![Install Hub by Use Case](https://img.shields.io/badge/Install%20Tutorial-Pick%20Your%20Use%20Case-0284C7?style=for-the-badge)](./docs/INSTALL_GUIDE.md)
+[![Android & Mobile AI Apps](https://img.shields.io/badge/Android-PWA%20%7C%20Termux%20%7C%20AI%20Apps-10B981?style=for-the-badge)](./docs/INSTALL_GUIDE.md#use-case-2--android-phone-wi-fi-pwa-termux--mobile-ai-apps)
+[![Python & CLI Guide](https://img.shields.io/badge/Setup-Python%203.10--3.14%2B%20%26%20CLI-059669?style=for-the-badge)](./docs/TUTORIAL_SETUP.md)
 [![Changelog](https://img.shields.io/badge/Release-Changelog-0EA5E9?style=for-the-badge)](./CHANGELOG.md)
 [![PRD](https://img.shields.io/badge/Spec-PRD-0F766E?style=for-the-badge)](./docs/PRD.md)
 [![Roadmap](https://img.shields.io/badge/Plan-Roadmap-7C3AED?style=for-the-badge)](./docs/ROADMAP.md)
@@ -38,9 +40,10 @@ Battle-tested across **15+ real engineering & scientific deliverables** (Nuclear
 
 ---
 
-## What's New in `v1.2.2`
+## What's New in `v1.3.0`
 
-- **Official Rebranding & Floating Mascot `Radnabot`:** Unified product name as **Report Document Skill (`ReDocS`)** with **Radnabot** — an interactive floating Midnight-Cobalt mascot bot on both Desktop and Android that gives per-stage hints, highlights buttons, and guides the 9-step Spotlight Pop-up Tour.
+- **`00 · Mission Briefing Hub`, Dual-Device Navigation & 3D Reactive `Radnabot`:** Editorial Midnight-Cobalt landing hub with 3 quick-route cards (Web AI, Android PWA, CLI Agent), Desktop Vertical Chapter Rail, Android Sticky Bottom Thumb Nav, dynamic Live Mission Bar (`○` → `✓`), and 3D portrait **Radnabot** reacting live to user progress.
+- **Use-Case Installation Hub & Python `3.10–3.14+` Compatibility:** Added **[Installation Hub (`INSTALL_GUIDE.md`)](./docs/INSTALL_GUIDE.md)** with official download badges for Android companion & AI apps (Chrome, F-Droid, Termux, ChatGPT/Claude/Gemini App), clear guidance on *Install Unknown Apps* vs *Developer Mode*, Python `3.10`–`3.14+` CI matrix, and frozen `.exe` dependency bundling (`python-docx`, `lxml`, `PyMuPDF`).
 - **Apple-Fluid Interactive Studio + Calm Midnight-Cobalt Theme:** Focused single-stage wizard (`01` → `05`) with smooth directional transitions, sliding progress bar, WCAG AA typography, and full bilingual `ID / EN` live switching.
 - **Spotlight Pop-up Guide Tour & Contextual Stage Assistant:** First-time welcome screen, per-stage *"What is this stage?"* explainers, floating **Guide Assistant** checklist that highlights exact buttons on screen, and a 9-step interactive pop-up coachmark tour.
 - **Zero-Install Web AI Bundle:** `redocs_web_bundle.zip` now automatically embeds `SKILL.md`, `prose-hygiene.md`, `.docx` templates, and optimized evidence (`0` local paths) so ChatGPT, Claude.ai, and Gemini Web run the full ReDocS workflow out of the box.
@@ -57,6 +60,9 @@ Battle-tested across **15+ real engineering & scientific deliverables** (Nuclear
 ---
 
 ## Installation & Usage Guide (Pick Your Platform)
+
+> **Want the dedicated installation tutorial with Android app download badges, *Unknown Apps* / *Developer Mode* rules, & use-case navigation?**
+> [![Open ReDocS Installation Hub](https://img.shields.io/badge/Open%20Install%20Tutorial-Choose%20by%20Use%20Case%20(Windows%20%7C%20Android%20%7C%20Python%20%7C%20Web%20AI)-0284C7?style=for-the-badge)](./docs/INSTALL_GUIDE.md)
 
 ![3 Ways to Install & Use ReDocS](./docs/images/tutorial-cli-vs-web.png)
 

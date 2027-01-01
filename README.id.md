@@ -8,7 +8,9 @@
 
 [![Bahasa Indonesia](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-DC2626?style=for-the-badge)](./README.id.md)
 [![English](https://img.shields.io/badge/Docs-English-2563EB?style=for-the-badge)](./README.md)
-[![Tutorial Python & CLI](https://img.shields.io/badge/Tutorial-Install%20Python%20%26%20CLI-10B981?style=for-the-badge)](./docs/TUTORIAL_SETUP.id.md)
+[![Tutorial Install Lengkap](https://img.shields.io/badge/Tutorial%20Install-Pilih%20Studi%20Kasus-0284C7?style=for-the-badge)](./docs/INSTALL_GUIDE.id.md)
+[![Install HP Android & App AI](https://img.shields.io/badge/HP%20Android-PWA%20%7C%20Termux%20%7C%20App%20AI-10B981?style=for-the-badge)](./docs/INSTALL_GUIDE.id.md#studi-kasus-2--hp-android-pwa-wi-fi-termux--aplikasi-ai-di-hp)
+[![Tutorial Python & CLI](https://img.shields.io/badge/Tutorial-Python%203.10--3.14%2B%20%26%20CLI-059669?style=for-the-badge)](./docs/TUTORIAL_SETUP.id.md)
 [![Changelog](https://img.shields.io/badge/Rilis-Changelog-0EA5E9?style=for-the-badge)](./CHANGELOG.md)
 [![PRD ID](https://img.shields.io/badge/Spesifikasi-PRD%20ID-0F766E?style=for-the-badge)](./docs/PRD.id.md)
 [![Roadmap](https://img.shields.io/badge/Peta%20Jalan-Roadmap-7C3AED?style=for-the-badge)](./docs/ROADMAP.md)
@@ -38,9 +40,10 @@ Dirancang dari pengalaman menyusun **15+ dokumen teknik & ilmiah nyata** (Elektr
 
 ---
 
-## Pembaruan Utama di `v1.2.2`
+## Pembaruan Utama di `v1.3.0`
 
-- **Rebranding Resmi & Maskot Melayang `Radnabot`:** Nama lengkap disatukan menjadi **Report Document Skill (`ReDocS`)** dilengkapi maskot bot melayang **Radnabot** (Desktop & HP Android) yang memberi balon arahan tiap tahap, menyorot tombol yang perlu diklik, dan memandu Tur Pop-up 9 langkah.
+- **Portal `00 · Mission Briefing Hub`, Navigasi Dual-Device & Maskot 3D `Radnabot` Reaktif:** Layar pembuka sinematik *Midnight-Cobalt* dengan 3 kartu jalur cepat (Web AI, HP Android PWA, CLI Agent), *Vertical Chapter Rail* di Laptop, *Sticky Bottom Thumb Nav* di HP Android, *Live Mission Bar* dinamis (`○` → `✓`), dan potret 3D **Radnabot** yang bereaksi langsung terhadap progres pengguna.
+- **Panduan Instalasi Sesuai Studi Kasus & Dukungan Penuh Python `3.10–3.14+`:** Tersedia **[Pusat Panduan Instalasi (`INSTALL_GUIDE.id.md`)](./docs/INSTALL_GUIDE.id.md)** lengkap dengan badge unduh aplikasi pendukung HP Android (Chrome, F-Droid, Termux, ChatGPT/Claude/Gemini App), penjelasan jujur soal izin *Install Unknown Apps* vs *Developer Mode*, serta matriks CI Python `3.10`–`3.14+` dan hotfix bundling `.exe` (`python-docx`, `lxml`, `PyMuPDF`).
 - **Desain Interactive Studio Ala Apple Motion + Tema Midnight-Cobalt Tenang:** Fokus **1 tahap per layar (`01` → `05`)** yang bebas diklik bolak-balik, *sliding progress bar* halus, kontras bersih anti-rame, dan tombol bahasa **`ID / EN`** yang menyinkronkan seluruh penjelasan secara *real-time*.
 - **Tur Pop-up Spotlight & Asisten Panduan Interaktif:** Sambutan khusus pengguna baru, kotak penjelasan ***"Ini tahap apa sih?"*** di setiap tahap, tombol mengambang **Asisten Panduan** untuk menyorot elemen yang harus diklik, serta tur pop-up 9 langkah dari Step 1 hingga Step 5.
 - **Paket Web AI Mandiri (Tanpa Perlu Install Plugin):** File `redocs_web_bundle.zip` kini otomatis menyertakan `SKILL.md`, `prose-hygiene.md`, template `.docx`, dan berkas bukti tanpa membocorkan path komputer lokal.
@@ -57,6 +60,9 @@ Dirancang dari pengalaman menyusun **15+ dokumen teknik & ilmiah nyata** (Elektr
 ---
 
 ## Cara Install & Pakai Sesuai Perangkatmu (Web AI · Android · CLI)
+
+> **Ingin panduan instalasi lengkap dengan badge download aplikasi HP Android, aturan izin *Unknown Apps* / *Developer Mode*, & menu studi kasus?**
+> [![Buka Pusat Tutorial Install ReDocS](https://img.shields.io/badge/Buka%20Panduan%20Instalasi-Pilih%20Studi%20Kasus%20(Windows%20%7C%20Android%20%7C%20Python%20%7C%20Web%20AI)-0284C7?style=for-the-badge)](./docs/INSTALL_GUIDE.id.md)
 
 ![3 Cara Install dan Pakai ReDocS](./docs/images/tutorial-cli-vs-web.png)
 
