@@ -49,16 +49,27 @@ This roadmap defines the phased evolution of **Report Document Skill (`ReDocS`)*
 
 ---
 
-## v1.2.2 — Rebranding, `Radnabot` Guide Mascot, Custom Templates, Lecturer Notes, 90/10 Rule, Android PWA & Hygiene v0.7+ *(Current Release — 16/16 Evals Passing)*
+## v1.3.0 — Cinematic Mission Hub, Dual-Device Nav, Python 3.10–3.14+ & Use-Case Install Hub *(Current Release — 16/16 Evals Passing)*
 
 1. **Official Rebranding to Report Document Skill (`ReDocS`)**
    - Unified product identity across READMEs, PRDs, Windows Installer, plugin manifests, and visual studio banners while keeping `azfaaksan-hub/ReDocS` and `redocs` CLI identifiers intact.
-2. **Apple-Fluid 5-Stage Interactive Studio & Bilingual Live Sync (`ID / EN`)**
-   - Calm Midnight-Cobalt frosted-glass UI focusing on one stage at a time (`01` → `05`) with smooth directional transitions, sliding progress bar, and instant bilingual switching.
-3. **Interactive Spotlight Pop-up Tour & Contextual Guide Assistant**
-   - First-run welcome setup, per-stage *"What is this stage?"* explainers, floating **Guide Assistant** action highlighter, and a 9-step Spotlight Pop-up Tour across desktop and mobile bottom-sheets.
-4. **Zero-Install Web AI Bundle & Android Mobile PWA (`--lan`)**
-   - `redocs_web_bundle.zip` automatically embeds `redocs_skill/SKILL.md` and `prose-hygiene.md` alongside templates and evidence (`0` local paths), while standalone PWA (`/manifest.json` + `/sw.js`) and `launch_engine_android.bat` (`--lan`) bring the studio to Android phones over local Wi-Fi.
+2. **Mission Briefing Hub (`00`), Dual-Device Navigation & 3D Reactive `Radnabot` (`ID / EN`)**
+   - Added `00 · Mission Briefing Hub`, Desktop Vertical Chapter Rail, Android Sticky Bottom Thumb Nav, Live Mission Bar (`○` → `✓`), and 3D reactive `Radnabot`.
+3. **Frozen `.exe` Bundling Fix, Python `3.10–3.14+` CI Matrix & Use-Case Install Hub**
+   - Fixed PyInstaller bundling (`python-docx`, `lxml`, `PyMuPDF`) with CI `/api/health` smoke test, added Python `3.10–3.14` CI matrix + PEP 668 auto-`.venv`, and published bilingual `INSTALL_GUIDE` with Android companion & AI app badges.
+
+---
+
+## v2.0.0 — Native Rust+Flutter Suite, Scientific `redocs-core` Library, Guide Book Web & HAKI DJKI Readiness *(In Progress — See [PRD_V2.id.md](./PRD_V2.id.md))*
+
+1. **Phase 1 — GitHub Pages Guide Book (`MkDocs Material`) & 100% MIT/Apache-2.0 License Hygiene**
+   - Launch interactive documentation book at `https://azfaaksan-hub.github.io/ReDocS/`, streamline `README.md`/`README.id.md`, replace AGPL `PyMuPDF` with MIT/Apache-2.0 alternatives, remove third-party naming, and add `THIRD_PARTY_LICENSES.md`.
+2. **Phase 2 — Standalone Scientific Rust Library (`crates/redocs-core`)**
+   - Publishable, HAKI-ready original library grounded in **ISO/IEC Guide 98-3 (GUM)** uncertainty propagation, **W3C PROV / FAIR** cryptographic evidence ledger, numerical claim verification, **ECMA-376 OOXML** chapter scope-lock, **UTS #39** Unicode hygiene, and **Zip-Bomb / Zip-Slip / XXE** security guards.
+3. **Phase 3 & 4 — Native Desktop (Windows `.exe`/`.msi`) & Android (`.apk`) App (`Flutter + Rust FFI`)**
+   - True native GPU-rendered slim workspace inspired by T3 Code, Discord, and WhatsApp (5 curated themes, SQLite WAL local-first DB with crash recovery, OS secure storage, Android 2-Way Share Sheet, and reactive 3D `Radnabot`).
+4. **Phase 5 — Native CI/CD Releases, e-HakCipta DJKI Dossier & Short Launch Demo**
+   - Automated Windows & Android `.apk` builds with `SHA256SUMS.txt` plus complete Indonesian DJKI Copyright registration package (`docs/haki/`).
 
 ---
 

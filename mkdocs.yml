@@ -1,0 +1,60 @@
+site_name: Report Document Skill (ReDocS) — Guide Book
+site_url: https://azfaaksan-hub.github.io/ReDocS/
+site_description: Panduan lengkap & dokumentasi teknis Report Document Skill (ReDocS) — AI Skill, Native Engine, Library Ilmiah redocs-core, dan VisualGuard QA.
+repo_url: https://github.com/azfaaksan-hub/ReDocS
+repo_name: azfaaksan-hub/ReDocS
+copyright: Copyright &copy; 2026 Muhammad Azfa Al Aksan Munandar (azfaaksan-hub) — MIT License
+
+theme:
+  name: material
+  language: id
+  logo: images/readme-banner-redocs.png
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to Daylight Mode
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to Midnight Mode
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Beranda Buku: index.md
+  - Panduan Instalasi:
+      - Pusat Instalasi (Bahasa Indonesia): INSTALL_GUIDE.id.md
+      - Installation Hub (English): INSTALL_GUIDE.md
+      - Tutorial Python 3.10–3.14+ & CLI (ID): TUTORIAL_SETUP.id.md
+      - Python 3.10–3.14+ & CLI Guide (EN): TUTORIAL_SETUP.md
+  - Arsitektur & Spesifikasi:
+      - PRD v2.0 Native & Library Ilmiah (ID): PRD_V2.id.md
+      - PRD v2.0 Native & Scientific Library (EN): PRD_V2.md
+      - PRD v1.x Skill Core (ID): PRD.id.md
+      - PRD v1.x Skill Core (EN): PRD.md
+      - Peta Jalan (Roadmap): ROADMAP.md
+      - Benchmark & Evaluasi (16/16 PASS): BENCHMARK_AND_EVALS.md
